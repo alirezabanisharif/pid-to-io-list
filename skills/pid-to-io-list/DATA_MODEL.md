@@ -106,8 +106,8 @@ reported.
 
 ## 5. Outputs (v1)
 
-1. `instrument_index.xlsx`: one row per instrument
-2. `io_list.xlsx`: one row per signal
+1. `instrument_index.xlsx`: one row per instrument, with cover, open items and legend
+2. `io_list.xlsx`: one row per signal, with cover and I/O summary
 3. `io_summary`: counts by system × signal type × IS/non-IS, with spares added
 4. `check_report`: C1 to C8 findings
 

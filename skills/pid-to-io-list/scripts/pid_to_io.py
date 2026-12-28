@@ -24,7 +24,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 INDEX_COLS = [
@@ -600,15 +600,21 @@ def read_table(path):
         raw = list(rd)
     else:
         from openpyxl import load_workbook
-        ws = load_workbook(path, data_only=True).worksheets[0]
-        raw = [["" if v is None else v for v in r] for r in ws.iter_rows(values_only=True)]
-    if not raw:
-        raise SystemExit(f"{path}: empty")
-    head = [str(h).strip() for h in raw[0]]
-    if "tag" not in head:
-        raise SystemExit(f"{path}: no 'tag' column in the first row")
+        raw = []
+        for ws in load_workbook(path, data_only=True).worksheets:
+            raw = [["" if v is None else v for v in r] for r in ws.iter_rows(values_only=True)]
+            if any("tag" in r and "loop_number" in r for r in raw[:12]):
+                break
+    # the row with the field names: the first row of a CSV, a hidden row under the title block in Excel
+    top = next((i for i, r in enumerate(raw[:12]) if "tag" in [str(v).strip() for v in r]), None)
+    if top is None:
+        raise SystemExit(f"{path}: no row with the field names ('tag', 'loop_number', ...). In the Excel "
+                         "file it is a hidden row above the header: do not delete it")
+    head = [str(h).strip() for h in raw[top]]
     rows = []
-    for r in raw[1:]:
+    for r in raw[top + 1:]:
+        if str(r[head.index("tag")]).strip() == "Tag no.":           # printed header under the names
+            continue
         if any(not blank(v) for v in r):
             d = dict.fromkeys(INDEX_COLS, "")
             d.update({h: (str(v).strip() if isinstance(v, str) else v) for h, v in zip(head, r) if h in d})
@@ -622,45 +628,6 @@ def write_csv(path, cols, rows):
         w = csv.DictWriter(fh, cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
-
-
-def write_xlsx(path, sheets):
-    """sheets: [(name, columns, rows, {column: header colour group})]"""
-    from openpyxl import Workbook
-    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
-    from openpyxl.utils import get_column_letter
-    fills = {"pid": "D9E2EC", "draft": "E8EEDC", "input": "FFF2CC", "": "D9E2EC"}
-    line = Border(bottom=Side(style="thin", color="D0D0D0"))
-    wb = Workbook()
-    wb.remove(wb.active)
-    for name, cols, rows, group in sheets:
-        ws = wb.create_sheet(name)
-        for j, c in enumerate(cols, 1):
-            h = ws.cell(1, j, c)
-            h.font = Font(name="Arial", size=9, bold=True)
-            h.fill = PatternFill("solid", fgColor=fills[group.get(c, "")])
-            h.alignment = Alignment(wrap_text=True, vertical="center")
-            width = max([len(c) * 1.1] + [min(len(str(r.get(c, ""))), 46) for r in rows])
-            ws.column_dimensions[get_column_letter(j)].width = max(8, width + 2)
-            for i, r in enumerate(rows, 2):
-                v = r.get(c, "")
-                cell = ws.cell(i, j)
-                if not blank(v):
-                    cell.value = v
-                    if isinstance(v, str):                       # text stays text: loop 0110, "=..."
-                        cell.data_type = "s"
-                        cell.number_format = "@"
-                cell.font = Font(name="Arial", size=9)
-                cell.alignment = Alignment(vertical="top", wrap_text=len(str(v)) > 46)
-                cell.border = line
-        ws.row_dimensions[1].height = 28
-        ws.freeze_panes = "B2"
-        ws.auto_filter.ref = f"A1:{get_column_letter(len(cols))}{len(rows) + 1}"
-        ws.page_setup.orientation, ws.page_setup.paperSize = "landscape", 8            # A3
-        ws.page_setup.fitToWidth, ws.page_setup.fitToHeight = 1, 0
-        ws.sheet_properties.pageSetUpPr.fitToPage = True
-        ws.print_title_rows = "1:1"
-    wb.save(path)
 
 
 def report(index, io, summary, findings, notes, cfg):
@@ -699,12 +666,22 @@ def load_config(path=None):
             for k, v in json.load(fh).items():
                 if k not in cfg:
                     raise SystemExit(f"{path}: unknown setting '{k}'")
+                if k == "document" and set(v) - set(cfg[k]):
+                    raise SystemExit(f"{path}: unknown document field {sorted(set(v) - set(cfg[k]))}")
                 cfg[k] = dict(cfg[k], **v) if isinstance(v, dict) else v
+        if cfg["document"]["logo"]:
+            cfg["document"]["logo"] = os.path.join(os.path.dirname(os.path.abspath(path)),
+                                                   cfg["document"]["logo"])
     return cfg
 
 
 def convert(pids, index_path=None, cfg=None):
-    cfg = cfg or load_config()
+    cfg = copy.deepcopy(cfg or load_config())
+    if index_path and index_path.lower().endswith(".xlsx"):          # cover data of the edited index
+        from epc_workbook import read_cover
+        for k, v in read_cover(index_path).items():
+            if not cfg["document"][k]:
+                cfg["document"][k] = v
     S = read_pid(pids)
     old = read_table(index_path) if index_path else []
     index = merge(build_index(S, cfg), old, S) if pids else copy.deepcopy(old)
@@ -717,8 +694,6 @@ def convert(pids, index_path=None, cfg=None):
 def save(res, out):
     os.makedirs(out, exist_ok=True)
     p = lambda n: os.path.join(out, n)
-    group = {c: "pid" if c in PID_OWNED or c == "tag" else "draft" if c in DRAFTED else "input"
-             for c in INDEX_COLS}
     write_csv(p("instrument_index.csv"), INDEX_COLS, res["index"])
     write_csv(p("io_list.csv"), IO_COLS, res["io"])
     write_csv(p("io_summary.csv"), SUMMARY_COLS, res["summary"])
@@ -729,9 +704,8 @@ def save(res, out):
     except ImportError:
         print("openpyxl is not installed: CSV files only (pip install openpyxl for Excel)")
         return
-    write_xlsx(p("instrument_index.xlsx"), [("Instrument Index", INDEX_COLS, res["index"], group)])
-    write_xlsx(p("io_list.xlsx"), [("IO List", IO_COLS, res["io"], {}),
-                                   ("IO Summary", SUMMARY_COLS, res["summary"], {})])
+    import epc_workbook
+    epc_workbook.write(res, p("instrument_index.xlsx"), p("io_list.xlsx"), PID_OWNED, DRAFTED, CHECKS)
 
 
 def main(argv=None):

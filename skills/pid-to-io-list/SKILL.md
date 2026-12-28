@@ -24,6 +24,10 @@ Run the script; do not write the lists by hand. The Instrument Index is the mast
 3. **Read `out/check_report.md`** and look at the findings against the P&ID before reporting them.
 4. **Deliver** `instrument_index.xlsx`, `io_list.xlsx` and `check_report.md`, with the I/O count per system and the findings that matter: C2 and C4 first, then signals without a system. On a first run the long list of blank fields (C3, C5, C8) is normal: say it is what the engineer still has to fill in.
 
+## Document data (cover and title block)
+
+The Excel files are laid out as engineering documents. Client, project, unit, document numbers, revisions and an optional logo come from the `document` block of a `--config` file (see `examples/input/project-ethanol.json`). Ask once for them if the user wants an issued document; leave them blank otherwise, never invent a document number or a signature. Values typed on the Cover sheet of an edited index are read back.
+
 ## Changing something
 
 - One device: change its row in the index (`io_signals`, e.g. `AO; ZSO:DI` or `TRIP:DO@SIS`) and run again. Never edit the I/O List.
@@ -39,6 +43,7 @@ Run the script; do not write the lists by hand. The Instrument Index is the mast
 ## Files
 
 - `scripts/pid_to_io.py`, `scripts/config/default.json`: the converter and its default settings
+- `scripts/epc_workbook.py`: the Excel layout
 - `templates/`: empty index and I/O List with one example row
 - `examples/`: four worked examples; `sh build_examples.sh` rebuilds them
 - `tests/test_pid_to_io.py`: run `python3 tests/test_pid_to_io.py`

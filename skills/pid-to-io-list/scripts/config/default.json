@@ -18,5 +18,16 @@
   "motor_system": "BPCS",
   "spare_percent": {
     "default": 20
+  },
+  "document": {
+    "company": "",
+    "logo": "",
+    "client": "",
+    "project": "",
+    "project_no": "",
+    "unit": "",
+    "index_number": "",
+    "io_list_number": "",
+    "revisions": []
   }
 }

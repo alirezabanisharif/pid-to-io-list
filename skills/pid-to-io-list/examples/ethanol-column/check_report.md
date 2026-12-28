@@ -1,6 +1,6 @@
 # Check report
 
-pid_to_io.py 1.1.0. 42 index rows, 35 I/O signals: **6 errors, 37 warnings**.
+pid_to_io.py 1.2.0. 42 index rows, 35 I/O signals: **6 errors, 37 warnings**.
 
 ## Checks
 

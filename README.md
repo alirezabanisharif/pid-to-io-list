@@ -2,7 +2,29 @@
 
 Turns the JSON of a P&ID into an Instrument Index, an I/O List, I/O counts and a check report. A tag drawn on the P&ID is never typed again.
 
+![A P&ID, the index rows and the I/O rows made from it](skills/pid-to-io-list/images/pid-to-lists.png)
+
+*Two tags followed from the drawing to the lists. LT-0111 feeds an SIS bubble, so its AI belongs to the SIS; the LSLL bubble is logic and gets no I/O. SDV-0110 gives a solenoid output and two limit switches.*
+
 It reads `<name>_model.json` from [claude-pid-generator](https://github.com/alirezabanisharif/claude-pid-generator), or `graph.json` from its P&ID reader when all you have is a PDF. The accepted formats are `pid-model/1` and `pid-graph/1`.
+
+## Engineering documents, not raw tables
+
+The Excel files are laid out the way an EPC contractor issues them: a cover with revision table and reference P&IDs, a title block on every sheet, grouped headers, filters, frozen panes and A3 print setup with document number and page count.
+
+![Instrument Index](skills/pid-to-io-list/images/instrument-index.png)
+
+*Instrument Index of the two-sheet ethanol column. Header colours show who owns a column: blue follows the P&ID, green is a draft, yellow is for the engineer. Orange is TBD, red is a missing SIL. [Excel](skills/pid-to-io-list/examples/ethanol-column/instrument_index.xlsx)*
+
+![I/O List](skills/pid-to-io-list/images/io-list.png)
+
+*I/O List of the same unit. [Excel](skills/pid-to-io-list/examples/ethanol-column/io_list.xlsx)*
+
+| Cover | I/O summary |
+|---|---|
+| ![Cover sheet](skills/pid-to-io-list/images/cover.png) | ![I/O summary](skills/pid-to-io-list/images/io-summary.png) |
+
+Company, client, project, document numbers, revisions and logo come from a small JSON file ([example](skills/pid-to-io-list/examples/input/project-ethanol.json)) given with `--config`, or are typed on the Cover sheet and read back on the next run.
 
 ## Install in Claude
 
@@ -30,8 +52,8 @@ python3 scripts/pid_to_io.py sheet1_model.json sheet2_model.json --out out/
 
 | Output | Content |
 |---|---|
-| `instrument_index.xlsx` / `.csv` | One row per instrument: the master record |
-| `io_list.xlsx` / `.csv` | One row per signal, with the I/O summary on the second sheet |
+| `instrument_index.xlsx` / `.csv` | One row per instrument: the master record. Excel adds the cover, the open items and a legend |
+| `io_list.xlsx` / `.csv` | One row per signal, with cover and I/O summary in Excel |
 | `io_summary.csv` | Counts by system, signal type and IS / non-IS, with spares |
 | `check_report.md` | Findings of checks C1 to C8, each with its clause |
 
@@ -47,7 +69,7 @@ python3 scripts/pid_to_io.py sheet1_rev_c.json sheet2_model.json --index out/ins
 
 What the P&ID says is refreshed, what you filled in is kept, and every difference is noted in the report. Never edit the I/O List: change the index and run again.
 
-Edit the Excel file rather than the CSV: Excel drops the leading zero of a loop number like 0110 when it opens a CSV.
+The Excel lists hold a hidden row with the field names above the header; leave it in place, the tool needs it to read your edits. Edit the Excel file rather than the CSV: Excel drops the leading zero of a loop number like 0110 when it opens a CSV.
 
 ## Signals
 

@@ -134,6 +134,22 @@ def test_round_trip_keeps_engineering_data():
                    [{k: str(v) for k, v in z.items()} for z in b["io"]]
 
 
+def test_cover_data_survives_the_round_trip():
+    cfg = t.load_config(os.path.join(IN, "project-flare.json"))
+    with tempfile.TemporaryDirectory() as d:
+        t.save(t.convert([FLARE], cfg=cfg), d)
+        doc = t.convert([FLARE], os.path.join(d, "instrument_index.xlsx"))["cfg"]["document"]
+        for k in ("company", "client", "project", "project_no", "unit", "index_number", "io_list_number",
+                  "revisions"):
+            assert doc[k] == cfg["document"][k], k
+
+
+def test_every_field_is_printed():
+    import epc_workbook as e
+    assert [f[0] for _, fs in e.INDEX_HEAD for f in fs] == t.INDEX_COLS
+    assert [f[0] for _, fs in e.IO_HEAD for f in fs] == t.IO_COLS
+
+
 def test_is_circuit():
     f = t.is_circuit
     assert [f("Ex ia"), f("Ex ib IIC T4"), f("ia"), f("Ex d"), f("none"), f(""), f("TBD")] == \
