@@ -1,0 +1,5 @@
+﻿logic,system,cause,cause_description,sensor,limit,set_point,voting,cause_sif,cause_sil,effect,effect_description,output_signal,fail_position,effect_sif,effect_sil,action,time_delay,reset,bypass,pid_drawing,source,remarks
+I-0106,SIS,LSLL-0105,"Level low-low, Ethanol column (C-101)",LT-0105,LL,TBD,,,,P-102A,"Motor, Bottoms pumps P-102A/B",P-102A-TRIP,,,,OFF,,,,10-DD-01-PR-PID-0001,P&ID,
+I-0106,SIS,LSLL-0105,"Level low-low, Ethanol column (C-101)",LT-0105,LL,TBD,,,,P-102B,"Motor, Bottoms pumps P-102A/B (P-102B)",P-102B-TRIP,,,,OFF,,,,10-DD-01-PR-PID-0001,P&ID,
+I-0205,SIS,LSLL-0204,"Level low-low, Reflux drum (D-101)",LT-0204,LL,TBD,,,,P-101A,"Motor, Reflux pumps P-101A/B",P-101A-TRIP,,,,OFF,,,,10-DD-01-PR-PID-0002,P&ID,
+I-0205,SIS,LSLL-0204,"Level low-low, Reflux drum (D-101)",LT-0204,LL,TBD,,,,P-101B,"Motor, Reflux pumps P-101A/B (P-101B)",P-101B-TRIP,,,,OFF,,,,10-DD-01-PR-PID-0002,P&ID,

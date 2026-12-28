@@ -1,6 +1,6 @@
 # P&ID to Instrument Index and I/O List
 
-Turns the JSON of a P&ID, and the instrument data sheets if you have them, into an Instrument Index, an I/O List, a channel assignment with cabinet sizing, and a check report. A tag drawn on the P&ID is never typed again.
+Turns the JSON of a P&ID, and the instrument data sheets if you have them, into an Instrument Index, an I/O List, a channel assignment with cabinet sizing, a cause and effect matrix, and a check report. A tag drawn on the P&ID is never typed again.
 
 ![A P&ID, the index rows and the I/O rows made from it](skills/pid-to-io-list/images/pid-to-lists.png)
 
@@ -53,6 +53,16 @@ With `--assign` every signal gets a cabinet, rack, slot and channel, and the cab
 
 The card sizes and cabinet dimensions are generic placeholders. Replace them with the data of your PLC or DCS in a small JSON file.
 
+## The interlocks as a cause and effect matrix
+
+`--cause-effect` follows every interlock on the P&ID from its sensor to the valves and motors it acts on.
+
+![Cause and effect matrix](skills/pid-to-io-list/images/cause-effect.png)
+
+*Flare knock-out drum. The trip actions are drafted from the fail position. The pump logic stays TBD, because a P&ID line does not say whether it starts or stops the pump: the note below the matrix does, and the engineer fills it in. [Excel](skills/pid-to-io-list/examples/flare-ko-drum/cause_effect.xlsx) · [Rules](skills/pid-to-io-list/CAUSE_EFFECT.md)*
+
+After a P&ID revision your entries are kept, and a trip that is no longer drawn is reported as an error instead of vanishing.
+
 ## Install in Claude
 
 **Claude.ai or the desktop app:** on this page choose Code, Download ZIP, and upload that zip on the "Upload a plugin" page. If the page says it finds no manifest, unzip it and zip the contents of the folder again, so that `.claude-plugin` sits at the top of the zip.
@@ -83,7 +93,8 @@ python3 scripts/pid_to_io.py sheet1_model.json sheet2_model.json --out out/
 | `io_list.xlsx` / `.csv` | One row per signal, with cover and I/O summary in Excel |
 | `io_summary.csv` | Counts by system, signal type and IS / non-IS, with spares |
 | `io_assignment.xlsx` / `.csv` | With `--assign`: cabinet layout, channel list with spares, cabinet sizing |
-| `check_report.md` | Findings of checks C1 to C14, each with its clause |
+| `cause_effect.xlsx` / `.csv` | With `--cause-effect`: matrix, list of relations, open items |
+| `check_report.md` | Findings of checks C1 to C18, each with its clause |
 
 ## Working with it
 

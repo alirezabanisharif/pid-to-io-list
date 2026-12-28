@@ -1,6 +1,6 @@
 # Check report
 
-pid_to_io.py 1.4.0. 42 index rows, 35 I/O signals: **6 errors, 37 warnings**.
+pid_to_io.py 1.5.0. 42 index rows, 35 I/O signals: **6 errors, 39 warnings**.
 
 ## Checks
 
@@ -20,6 +20,10 @@ pid_to_io.py 1.4.0. 42 index rows, 35 I/O signals: **6 errors, 37 warnings**.
 | C12 | Redundant and spare devices are not on one card | 0 | 0 | Common-mode failure of the input card: Instrument Engineers' Handbook (Liptak); IEC 61511-1:2003 9.5 |
 | C13 | Installed spare channels and spare slots | 0 | 0 | API RP 554:1995 2.4.5.9; project specification overrides |
 | C14 | No card is planned for signals with an open protection concept | 0 | 0 | Project |
+| C15 | Every interlock has a cause, an effect and the I/O signals for both | 0 | 0 | ISA-5.1-2009 for the tags; project |
+| C16 | Every relation has an action, and a valve trips to its fail position | 0 | 0 | Project |
+| C17 | Voting and reset are filled in for the SIS; cause and effect name the same SIF | 0 | 2 | IEC 61511-1:2003 clause 10 (safety requirements specification) |
+| C18 | The matrix and the P&ID hold the same relations | 0 | 0 | Project |
 
 ## Findings
 
@@ -68,6 +72,8 @@ pid_to_io.py 1.4.0. 42 index rows, 35 I/O signals: **6 errors, 37 warnings**.
 | Warning | C8 | LT-0105 | alarm/trip limit: no value for LL; no priority for LL; no class for LL |
 | Warning | C8 | LT-0203 | alarm/trip limit: no value for L, H; no priority for L, H; no class for L, H |
 | Warning | C8 | LT-0204 | alarm/trip limit: no value for LL; no priority for LL; no class for LL |
+| Warning | C17 | I-0106 | open: voting (redundancy in the index), reset |
+| Warning | C17 | I-0205 | open: voting (redundancy in the index), reset |
 | Info | C6 | all | IS 15, non-IS 20, TBD 0 (TBD: protection_concept is blank) |
 | Info | C7 | BPCS AI | 7 used + 2 spare = 9 |
 | Info | C7 | BPCS AO | 6 used + 2 spare = 8 |
@@ -112,5 +118,14 @@ Hardware: Generic hardware, not a vendor product: replace with the values of the
 |---|---|---|---|---|---|---|---|
 | BPCS | 29 | 88 | 7 | 2 | 1 | 176 | 1 |
 | SIS | 6 | 40 | 3 | 1 | 1 | 80 | 1 |
+
+## Cause and effect
+
+| Interlock | System | Cause | Limit | Effect | Action |
+|---|---|---|---|---|---|
+| I-0106 | SIS | LSLL-0105 | LL | P-102A | OFF |
+| I-0106 | SIS | LSLL-0105 | LL | P-102B | OFF |
+| I-0205 | SIS | LSLL-0204 | LL | P-101A | OFF |
+| I-0205 | SIS | LSLL-0204 | LL | P-101B | OFF |
 
 Preliminary engineering data. SIL, area classification and set points are inputs, and the lists need the review of the responsible I&C engineer.

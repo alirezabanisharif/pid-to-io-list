@@ -1,6 +1,6 @@
 # Check report
 
-pid_to_io.py 1.4.0. 18 index rows, 17 I/O signals: **4 errors, 17 warnings**.
+pid_to_io.py 1.5.0. 18 index rows, 17 I/O signals: **4 errors, 24 warnings**.
 
 ## Checks
 
@@ -15,6 +15,10 @@ pid_to_io.py 1.4.0. 18 index rows, 17 I/O signals: **4 errors, 17 warnings**.
 | C7 | Spare capacity per system and signal type | 0 | 0 | API RP 554:1995 2.4.5.9 (PLC), 2.5.2.9.1 (DCS); project specification overrides |
 | C8 | Every alarm set point has a priority and class | 0 | 3 | ANSI/ISA-18.2-2016 9.2.1 |
 | C9 | Data sheets and index agree | 0 | 0 | Project; data sheet forms per ISA-20-1981, ISA-TR20.00.01 |
+| C15 | Every interlock has a cause, an effect and the I/O signals for both | 0 | 0 | ISA-5.1-2009 for the tags; project |
+| C16 | Every relation has an action, and a valve trips to its fail position | 0 | 6 | Project |
+| C17 | Voting and reset are filled in for the SIS; cause and effect name the same SIF | 0 | 1 | IEC 61511-1:2003 clause 10 (safety requirements specification) |
+| C18 | The matrix and the P&ID hold the same relations | 0 | 0 | Project |
 
 ## Findings
 
@@ -41,6 +45,13 @@ pid_to_io.py 1.4.0. 18 index rows, 17 I/O signals: **4 errors, 17 warnings**.
 | Warning | C8 | LT-0110 | alarm/trip limit: no value for L, H, HH; no priority for L, H, HH; no class for L, H, HH |
 | Warning | C8 | LT-0111 | alarm/trip limit: no value for LL; no priority for LL; no class for LL |
 | Warning | C8 | TT-0110 | alarm/trip limit: no value for H; no priority for H; no class for H |
+| Warning | C16 | UY-0101: LI-0110 H -> 30-P-0004A | action open: fill in CL, OP, ON, OFF or NONE |
+| Warning | C16 | UY-0101: LI-0110 H -> 30-P-0004B | action open: fill in CL, OP, ON, OFF or NONE |
+| Warning | C16 | UY-0101: LI-0110 HH -> 30-P-0004A | action open: fill in CL, OP, ON, OFF or NONE |
+| Warning | C16 | UY-0101: LI-0110 HH -> 30-P-0004B | action open: fill in CL, OP, ON, OFF or NONE |
+| Warning | C16 | UY-0101: LI-0110 L -> 30-P-0004A | action open: fill in CL, OP, ON, OFF or NONE |
+| Warning | C16 | UY-0101: LI-0110 L -> 30-P-0004B | action open: fill in CL, OP, ON, OFF or NONE |
+| Warning | C17 | I-0104 | open: voting (redundancy in the index), reset |
 | Info | C6 | all | IS 0, non-IS 10, TBD 7 (TBD: protection_concept is blank) |
 | Info | C7 | BPCS AI | 3 used + 1 spare = 4 |
 | Info | C7 | BPCS DI | 4 used + 1 spare = 5 |
@@ -62,5 +73,19 @@ pid_to_io.py 1.4.0. 18 index rows, 17 I/O signals: **4 errors, 17 warnings**.
 | SIS | DO | non-IS | 2 | 1 | 3 |
 
 Spare = used signals x spare percentage (default 20 %), rounded up per row. Spare cabinet space is not included.
+
+## Cause and effect
+
+| Interlock | System | Cause | Limit | Effect | Action |
+|---|---|---|---|---|---|
+| I-0104 | SIS | LSLL-0111 | LL | 30-P-0004A | OFF |
+| I-0104 | SIS | LSLL-0111 | LL | 30-P-0004B | OFF |
+| I-0104 | SIS | LSLL-0111 | LL | SDV-0110 | CL |
+| UY-0101 | BPCS | LI-0110 | HH | 30-P-0004A | TBD |
+| UY-0101 | BPCS | LI-0110 | HH | 30-P-0004B | TBD |
+| UY-0101 | BPCS | LI-0110 | H | 30-P-0004A | TBD |
+| UY-0101 | BPCS | LI-0110 | H | 30-P-0004B | TBD |
+| UY-0101 | BPCS | LI-0110 | L | 30-P-0004A | TBD |
+| UY-0101 | BPCS | LI-0110 | L | 30-P-0004B | TBD |
 
 Preliminary engineering data. SIL, area classification and set points are inputs, and the lists need the review of the responsible I&C engineer.

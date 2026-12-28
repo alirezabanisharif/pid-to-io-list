@@ -1,7 +1,7 @@
 # Instrument Index and I/O List: data model (v1.2)
 
 Scope of v1: **P&ID (JSON) → Instrument Index → I/O List**, with Excel/CSV export and I/O counts by signal type and system.
-I/O assignment and cabinet sizing: `IO_ASSIGNMENT.md`. Later: loop diagrams and logic (v2), C&E and SIF list (v3).
+I/O assignment and cabinet sizing: `IO_ASSIGNMENT.md`. Cause and effect matrix: `CAUSE_EFFECT.md`. Later: loop diagrams and logic (v2), C&E and SIF list (v3).
 
 Rules below are written in our own words with the clause they come from. Do not copy standard text or tables into this repo.
 

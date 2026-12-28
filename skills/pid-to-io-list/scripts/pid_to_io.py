@@ -5,6 +5,7 @@
     python3 pid_to_io.py *_model.json --index out/instrument_index.xlsx --out out/
     python3 pid_to_io.py --index out/instrument_index.xlsx --out out/
     python3 pid_to_io.py --index out/instrument_index.xlsx --assign --out out/
+    python3 pid_to_io.py --cause-effect --out out/ sheet1_model.json
 
 Input: <name>_model.json of claude-pid-generator, or graph.json of its P&ID
 reader (format "pid-graph/1"). The Instrument Index is the master record; the
@@ -25,7 +26,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 INDEX_COLS = [
@@ -119,7 +120,7 @@ class Sheetset:
     """Both input formats reduced to devices and signals."""
 
     def __init__(self):
-        self.dev, self.sig, self.notes = {}, [], []
+        self.dev, self.sig, self.notes, self.texts = {}, [], [], []      # texts: notes printed on the P&ID
 
     def note(self, sev, tag, text):
         if (sev, tag, text) not in self.notes:
@@ -191,6 +192,7 @@ def read_model(m, S, src):
         elif k == "fe" and n.get("inst"):
             S.note("Info", n["inst"], "flow element on the line has no tag of its own on the P&ID; "
                    "add its index row by hand (data sheet per ISO 5167 or the maker)")
+    S.texts += [(base["drawing"], t) for t in m.get("notes", [])]
     for s in m["signals"]:
         S.sig.append((key(s["a"]), key(s["b"])))
 
@@ -271,10 +273,8 @@ def read_pid(paths):
 
 
 # ----------------------------------------------------------------- P&ID -> index
-def build_index(S, cfg):
-    """One draft row per device. Bubbles of one shared function (DCS, PLC, SIS)
-    repeated on the drawings are one device; a physical device drawn twice under
-    one tag stays two rows, so C2 reports it."""
+def connect(S):
+    """Devices (repeated bubbles of one shared function are one) and the signals between them."""
     ident, group = {}, {}
     for k, d in S.dev.items():
         ident[k] = ("fn", d["tag"], d["loc"]) if d["loc"] in SOFTWARE or d["kind"] == "motor" else k
@@ -287,6 +287,14 @@ def build_index(S, cfg):
             inn[ident[b]].add(ident[a])
         else:
             S.note("Warning", "(signal)", "a signal starts or ends on something that is not an instrument")
+    return D, group, out, inn
+
+
+def build_index(S, cfg):
+    """One draft row per device. Bubbles of one shared function (DCS, PLC, SIS)
+    repeated on the drawings are one device; a physical device drawn twice under
+    one tag stays two rows, so C2 reports it."""
+    D, group, out, inn = connect(S)
 
     soft = lambda i: D[i]["loc"] in SOFTWARE
     final = lambda i: D[i]["kind"] in ("control_valve", "onoff_valve", "motor")
@@ -633,7 +641,8 @@ def write_csv(path, cols, rows):
         w.writerows(rows)
 
 
-def report(index, io, summary, findings, notes, cfg, log=(), assignment=None, checks=None):
+def report(index, io, summary, findings, notes, cfg, log=(), assignment=None, checks=None,
+           cause_effect=None):
     n = Counter(f["severity"] for f in findings)
     esc = lambda s: str(s).replace("|", "\\|")
     L = ["# Check report", "",
@@ -668,6 +677,10 @@ def report(index, io, summary, findings, notes, cfg, log=(), assignment=None, ch
         L += ["| " + " | ".join(str(z[k]) for k in ("system", "used", "channels", "cards", "racks", "io_cabinets",
                                                     "terminals", "marshalling_cabinets")) + " |"
               for z in assignment["sizing"]]
+    if cause_effect:
+        rel = cause_effect["relations"]
+        L += ["", "## Cause and effect", "", "| Interlock | System | Cause | Limit | Effect | Action |", "|---|---|---|---|---|---|"]
+        L += ["| " + " | ".join(esc(x[k]) for k in ("logic", "system", "cause", "limit", "effect", "action")) + " |" for x in rel]
     L += ["", "Preliminary engineering data. SIL, area classification and set points are inputs, "
           "and the lists need the review of the responsible I&C engineer."]
     return "\n".join(L) + "\n"
@@ -690,8 +703,10 @@ def load_config(path=None):
     return cfg
 
 
-def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignment=None):
-    """hardware: settings of io_assignment.load_hardware(); with it the signals get their channels.
+def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignment=None,
+            cause_effect=False):
+    """cause_effect: True for a matrix from the P&ID, or the path of the last issue to carry forward.
+    hardware: settings of io_assignment.load_hardware(); with it the signals get their channels.
     assignment: register of the last issue, whose positions are kept."""
     cfg = copy.deepcopy(cfg or load_config())
     if index_path and index_path.lower().endswith(".xlsx"):          # cover data of the edited index
@@ -710,14 +725,25 @@ def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignmen
     io, bad = build_io(index, cfg)
     summary = build_summary(io, cfg)
     res = {"index": index, "io": io, "summary": summary, "notes": S.notes, "cfg": cfg, "log": log,
-           "findings": run_checks(index, io, summary, bad, cfg, clashes), "assignment": None, "checks": CHECKS}
+           "findings": run_checks(index, io, summary, bad, cfg, clashes), "assignment": None, "cause_effect": None, "checks": dict(CHECKS)}
+    more = []
     if hardware:
         import io_assignment
-        res["assignment"], more = io_assignment.assign(index, io, cfg, hardware, assignment)
+        res["assignment"], f = io_assignment.assign(index, io, cfg, hardware, assignment)
+        more += f
+        res["checks"].update(io_assignment.CHECKS)
+    if cause_effect:
+        import cause_effect as ce
+        last = cause_effect if isinstance(cause_effect, str) else None
+        if not pids and not last:
+            raise SystemExit("the cause and effect matrix needs the P&ID JSON, or the last issue with --cause-effect")
+        res["cause_effect"], f = ce.build(S, index, io, last, bool(pids))
+        more += f
+        res["checks"].update(ce.CHECKS)
+    if more:
         sev = {"Error": 0, "Warning": 1, "Info": 2}
         res["findings"] += [dict(zip(("check", "severity", "item", "finding"), f)) for f in more]
-        res["findings"].sort(key=lambda f: (sev[f["severity"]], int(f["check"][1:]), f["item"]))
-        res["checks"] = dict(CHECKS, **io_assignment.CHECKS)
+        res["findings"].sort(key=lambda f: (sev[f["severity"]], int(re.sub(r"\D", "", f["check"]) or 0), f["item"]))
     return res
 
 
@@ -729,10 +755,13 @@ def save(res, out):
     write_csv(p("io_summary.csv"), SUMMARY_COLS, res["summary"])
     with open(p("check_report.md"), "w", encoding="utf-8") as fh:
         fh.write(report(**{k: res[k] for k in ("index", "io", "summary", "findings", "notes", "cfg", "log",
-                                               "assignment", "checks")}))
+                                               "assignment", "checks", "cause_effect")}))
     if res["assignment"]:
         import io_assignment
         write_csv(p("io_assignment.csv"), io_assignment.COLS, res["assignment"]["register"])
+    if res["cause_effect"]:
+        import cause_effect
+        write_csv(p("cause_effect.csv"), cause_effect.COLS, res["cause_effect"]["relations"])
     try:
         import openpyxl  # noqa: F401
     except ImportError:
@@ -740,7 +769,7 @@ def save(res, out):
         return
     import epc_workbook
     epc_workbook.write(res, p("instrument_index.xlsx"), p("io_list.xlsx"), PID_OWNED, DRAFTED, res["checks"],
-                       p("io_assignment.xlsx"))
+                       p("io_assignment.xlsx"), p("cause_effect.xlsx"))
 
 
 def main(argv=None):
@@ -753,6 +782,8 @@ def main(argv=None):
     ap.add_argument("--assign", action="store_true", help="assign the signals to cards, racks and cabinets")
     ap.add_argument("--hardware", help="card, rack and cabinet data (.json) on top of config/hardware-generic.json")
     ap.add_argument("--assignment", help="I/O assignment of the last issue (.xlsx or .csv): its positions are kept")
+    ap.add_argument("--cause-effect", nargs="?", const=True, default=False, metavar="LAST",
+                    help="cause and effect matrix; give the edited last issue (.xlsx or .csv) to carry it forward")
     ap.add_argument("--out", default="out", help="output folder (default: out)")
     ap.add_argument("--strict", action="store_true", help="exit code 1 when a check gives an error")
     a = ap.parse_args(argv)
@@ -762,7 +793,7 @@ def main(argv=None):
     if a.assign or a.hardware or a.assignment:
         import io_assignment
         hw = io_assignment.load_hardware(a.hardware)
-    res = convert(a.pid, a.index, load_config(a.config), a.datasheets, hw, a.assignment)
+    res = convert(a.pid, a.index, load_config(a.config), a.datasheets, hw, a.assignment, a.cause_effect)
     save(res, a.out)
     n = Counter(f["severity"] for f in res["findings"])
     print(f"{len(res['index'])} index rows, {len(res['io'])} I/O signals, "

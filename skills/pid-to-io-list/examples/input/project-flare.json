@@ -8,6 +8,7 @@
     "unit": "30 FLARE",
     "index_number": "30-DD-01-IN-IDX-0001",
     "io_list_number": "30-DD-01-IN-IOL-0001",
+    "cause_effect_number": "30-DD-01-IN-CEM-0001",
     "revisions": [
       {
         "rev": "A",

@@ -8,6 +8,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import cause_effect as ce  # noqa: E402
 import io_assignment as ia  # noqa: E402
 import pid_to_io as t  # noqa: E402
 
@@ -392,6 +393,118 @@ def test_assignment_excel_round_trip():
                        assignment=os.path.join(d, "io_assignment.xlsx"))
     assert where(r2) == where(r)
     assert not [f for f in r2["findings"] if f["check"] == "C10"]
+
+
+def ce_run(src=FLARE, edit=None, last=None, change=None):
+    """Cause and effect of an example; edit(model) before, change(relations) on the last issue."""
+    with tempfile.TemporaryDirectory() as d:
+        paths = []
+        for n, f in enumerate(src if isinstance(src, list) else [src]):
+            m = json.load(open(f, encoding="utf-8"))
+            if edit:
+                edit(m)
+            paths.append(os.path.join(d, f"{n}.json"))
+            json.dump(m, open(paths[-1], "w", encoding="utf-8"))
+        old = True
+        if last:
+            rel = copy.deepcopy(last["cause_effect"]["relations"])
+            if change:
+                change(rel)
+            old = os.path.join(d, "last.csv")
+            t.write_csv(old, ce.COLS, rel)
+        return t.convert(paths, cause_effect=old)
+
+
+def rels(res, logic):
+    return {(r["cause"], r["limit"], r["effect"]): r for r in res["cause_effect"]["relations"] if r["logic"] == logic}
+
+
+def test_ce_interlock_from_pid():
+    r = rels(ce_run(), "I-0104")
+    assert {k: v["action"] for k, v in r.items()} == {
+        ("LSLL-0111", "LL", "30-P-0004A"): "OFF", ("LSLL-0111", "LL", "30-P-0004B"): "OFF",
+        ("LSLL-0111", "LL", "SDV-0110"): "CL"}
+    v = r[("LSLL-0111", "LL", "30-P-0004A")]
+    assert (v["sensor"], v["output_signal"], v["system"]) == ("LT-0111", "30-P-0004A-TRIP", "SIS")
+
+
+def test_ce_two_sheets():
+    r = ce_run(COL)
+    assert {(x["logic"], x["effect"]) for x in r["cause_effect"]["relations"]} == {
+        ("I-0106", "P-102A"), ("I-0106", "P-102B"), ("I-0205", "P-101A"), ("I-0205", "P-101B")}
+
+
+def test_ce_start_stop_logic_is_not_guessed():
+    r = rels(ce_run(), "UY-0101")                        # H and HH start the pumps, L stops them: only in a note
+    assert len(r) == 6 and {v["action"] for v in r.values()} == {"TBD"}
+
+
+def test_ce_fail_open_valve_opens():
+    def fo(m):
+        next(n for n in m["nodes"] if n.get("tag") == "SDV-0110")["fail"] = "FO"
+    assert rels(ce_run(edit=fo), "I-0104")[("LSLL-0111", "LL", "SDV-0110")]["action"] == "OP"
+
+
+def test_ce_sil_is_copied_never_filled():
+    r = ce_run()
+    assert all(not x["cause_sil"] and not x["effect_sil"] for x in r["cause_effect"]["relations"])
+
+
+def test_ce_interlock_without_effect_or_cause():
+    def cut(m, end):
+        ids = {n["id"] for n in m["nodes"] if n.get("tag") == "I-0104"}
+        m["signals"] = [s for s in m["signals"] if s[end] not in ids]
+    assert any("without an effect" in f["finding"] for f in hits(ce_run(edit=lambda m: cut(m, "a")), "C15", "I-0104"))
+    assert any("without a cause" in f["finding"] for f in hits(ce_run(edit=lambda m: cut(m, "b")), "C15", "I-0104"))
+
+
+def test_ce_edits_are_kept_and_differences_reported():
+    first = ce_run()
+
+    def fill(rel):
+        for x in rel:
+            if x["logic"] == "UY-0101":
+                x["action"] = {"H": "ON", "HH": "ON", "L": "OFF"}[x["limit"]]
+            x["reset"] = "Manual"
+        rel.append(dict(rel[0], cause="HS-0999", limit="", source="Engineer"))
+    r = ce_run(last=first, change=fill)
+    u = rels(r, "UY-0101")
+    assert u[("LI-0110", "H", "30-P-0004A")]["action"] == "ON" and u[("LI-0110", "L", "30-P-0004A")]["action"] == "OFF"
+    assert all(x["reset"] == "Manual" for x in r["cause_effect"]["relations"])
+    assert [f["severity"] for f in r["findings"] if f["check"] == "C18" and "HS-0999" in f["item"]] == ["Warning"]
+
+    def no_sdv(m):
+        i = next(n["id"] for n in m["nodes"] if n.get("tag") == "SDV-0110")
+        m["signals"] = [s for s in m["signals"] if s["b"] != i]
+    r = ce_run(edit=no_sdv, last=first)
+    assert [f["severity"] for f in r["findings"] if f["check"] == "C18" and "SDV-0110" in f["item"]] == ["Error"]
+    assert ("LSLL-0111", "LL", "SDV-0110") in rels(r, "I-0104")          # a trip never disappears silently
+
+
+def test_ce_action_against_fail_position():
+    def wrong(rel):
+        next(x for x in rel if x["effect"] == "SDV-0110")["action"] = "OP"
+    r = ce_run(last=ce_run(), change=wrong)
+    assert any(f["check"] == "C16" and "SDV-0110" in f["item"] and "fails the other way" in f["finding"]
+               for f in r["findings"])
+
+
+def test_ce_several_limits_on_a_trip_stay_open():
+    def direct(m):                                       # the transmitter with H and L goes straight into the interlock
+        n = next(n for n in m["nodes"] if n.get("tag") == "LSLL-0111")
+        n.update(tag="LI-0111", func="LI", extra="H/L")
+    r = rels(ce_run(edit=direct), "I-0104")
+    assert {k[1] for k in r} == {"H", "L"} and {v["action"] for v in r.values()} == {"TBD"}
+
+
+def test_ce_excel_round_trip():
+    r = t.convert([FLARE], cause_effect=True)
+    with tempfile.TemporaryDirectory() as d:
+        t.save(r, d)
+        r2 = t.convert([FLARE], os.path.join(d, "instrument_index.xlsx"),
+                       cause_effect=os.path.join(d, "cause_effect.xlsx"))
+    assert r2["cause_effect"]["relations"] == r["cause_effect"]["relations"]
+    assert not [f for f in r2["findings"] if f["check"] == "C18"]
 
 
 if __name__ == "__main__":
