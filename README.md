@@ -4,10 +4,28 @@ Turns the JSON of a P&ID into an Instrument Index, an I/O List, I/O counts and a
 
 It reads `<name>_model.json` from [claude-pid-generator](https://github.com/alirezabanisharif/claude-pid-generator), or `graph.json` from its P&ID reader when all you have is a PDF. The accepted formats are `pid-model/1` and `pid-graph/1`.
 
+## Install in Claude
+
+**Claude.ai or the desktop app:** on this page choose Code, Download ZIP, and upload that zip on the "Upload a plugin" page. If the page says it finds no manifest, unzip it and zip the contents of the folder again, so that `.claude-plugin` sits at the top of the zip.
+
+**Claude Code:**
+
 ```
+/plugin marketplace add alirezabanisharif/pid-to-io-list
+/plugin install pid-to-io-list@pid-to-io-list
+```
+
+Then ask: *"Make the instrument index and I/O list from this P&ID"*, with the JSON files attached.
+
+## Or run the script yourself
+
+It is plain Python and works without Claude:
+
+```
+cd skills/pid-to-io-list
 pip install openpyxl          # only for the Excel files; CSV works without it
 
-python3 pid_to_io.py sheet1_model.json sheet2_model.json --out out/
+python3 scripts/pid_to_io.py sheet1_model.json sheet2_model.json --out out/
 ```
 
 | Output | Content |
@@ -24,7 +42,7 @@ python3 pid_to_io.py sheet1_model.json sheet2_model.json --out out/
 3. Run it again with the edited index, after a P&ID revision or just to refresh the lists:
 
 ```
-python3 pid_to_io.py sheet1_rev_c.json sheet2_model.json --index out/instrument_index.xlsx --out out/
+python3 scripts/pid_to_io.py sheet1_rev_c.json sheet2_model.json --index out/instrument_index.xlsx --out out/
 ```
 
 What the P&ID says is refreshed, what you filled in is kept, and every difference is noted in the report. Never edit the I/O List: change the index and run again.
@@ -33,7 +51,7 @@ Edit the Excel file rather than the CSV: Excel drops the leading zero of a loop 
 
 ## Signals
 
-The default mapping (`config/default.json`) gives a transmitter one AI, a control valve one AO, a field switch one DI, an on/off valve one DO and two DI, and a motor its MCC signals. Change it for a project with `--config project.json`, or for one device in the `io_signals` column:
+The default mapping (`scripts/config/default.json`) gives a transmitter one AI, a control valve one AO, a field switch one DI, an on/off valve one DO and two DI, and a motor its MCC signals. Change it for a project with `--config project.json`, or for one device in the `io_signals` column:
 
 ```
 AI                      one signal, tagged as the instrument
@@ -51,10 +69,10 @@ An LSLL drawn as a DCS or SIS bubble is a software limit on a transmitter, so it
 - The BPCS / SIS split is read from the bubbles on the P&ID, so it is as good as the drawing.
 - The output is preliminary and needs the review of the responsible I&C engineer.
 
-The columns, the mapping and the basis of each check are in [DATA_MODEL.md](DATA_MODEL.md). Rules are written in our own words with a clause reference; no standard text is in this repository.
+The columns, the mapping and the basis of each check are in [DATA_MODEL.md](skills/pid-to-io-list/DATA_MODEL.md). Rules are written in our own words with a clause reference; no standard text is in this repository.
 
 ## Examples and tests
 
-`sh build_examples.sh` rebuilds `examples/`: a two-sheet distillation column, a flare knock-out drum, a sheet with planted faults, and that same sheet read back from its PDF. `python3 tests/test_pid_to_io.py` runs the tests.
+In `skills/pid-to-io-list`, `sh build_examples.sh` rebuilds `examples/`: a two-sheet distillation column, a flare knock-out drum, a sheet with planted faults, and that same sheet read back from its PDF. `python3 tests/test_pid_to_io.py` runs the tests.
 
 MIT License.

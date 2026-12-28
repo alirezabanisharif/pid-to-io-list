@@ -1,0 +1,44 @@
+---
+name: pid-to-io-list
+description: Make an Instrument Index, an I/O List, I/O counts and a check report from a P&ID. Reads the _model.json of the pid-generator skill or the graph.json of its P&ID reader, and carries an edited index forward after a P&ID revision. Use when the user asks for an instrument index, instrument list, I/O list, IO count, signal list, or to check or update one against a P&ID. Not for loop diagrams, cabinet layout or SIL determination.
+---
+
+# P&ID to Instrument Index and I/O List
+
+Run the script; do not write the lists by hand. The Instrument Index is the master record and the I/O List is computed from it. Columns, signal mapping and the basis of each check: `DATA_MODEL.md`.
+
+## Workflow
+
+1. **Get the P&ID as data.**
+   - Drawn with the pid-generator skill: use every sheet's `<name>_model.json` together, in one run.
+   - Only a PDF: read it with the pid-generator skill's reader (`reader/READING.md`), which gives `graph.json`. If that skill is not installed, say so and stop; do not invent the tags.
+   - Only an index (.xlsx or .csv): use `--index` alone.
+2. **Run** (`pip install openpyxl` first if it is missing; without it only CSV is written):
+
+   ```
+   python3 scripts/pid_to_io.py sheet1_model.json sheet2_model.json --out out/
+   python3 scripts/pid_to_io.py sheet*_model.json --index edited_index.xlsx --out out/
+   ```
+
+   Always pass the user's edited index with `--index` when there is one, otherwise their data is not carried over. Write to a new folder, never over their file.
+3. **Read `out/check_report.md`** and look at the findings against the P&ID before reporting them.
+4. **Deliver** `instrument_index.xlsx`, `io_list.xlsx` and `check_report.md`, with the I/O count per system and the findings that matter: C2 and C4 first, then signals without a system. On a first run the long list of blank fields (C3, C5, C8) is normal: say it is what the engineer still has to fill in.
+
+## Changing something
+
+- One device: change its row in the index (`io_signals`, e.g. `AO; ZSO:DI` or `TRIP:DO@SIS`) and run again. Never edit the I/O List.
+- The whole project (signal types, spare percentage): a small JSON given with `--config`, with only the settings that differ from `scripts/config/default.json`.
+
+## Rules
+
+- **Never fill, suggest or estimate `sil_from_lopa` or `sif_id`**, not even when asked for a typical value: they come from the HAZOP/LOPA report. Enter them only when the user gives the value.
+- Do not fill set points, ranges, alarm priorities, area classification or a sharing justification from general knowledge. Leave them blank, or `TBD` when the user says so.
+- The BPCS / SIS split comes from the bubbles on the P&ID. If it looks wrong, ask; do not reassign it silently.
+- Say that the output is preliminary and needs the review of the responsible I&C engineer.
+
+## Files
+
+- `scripts/pid_to_io.py`, `scripts/config/default.json`: the converter and its default settings
+- `templates/`: empty index and I/O List with one example row
+- `examples/`: four worked examples; `sh build_examples.sh` rebuilds them
+- `tests/test_pid_to_io.py`: run `python3 tests/test_pid_to_io.py`

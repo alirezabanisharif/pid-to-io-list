@@ -1,0 +1,16 @@
+{
+  "name": "pid-to-io-list",
+  "description": "Turn a P&ID (JSON from the P&ID generator, or a P&ID read from PDF) into an Instrument Index, an I/O List with I/O counts, and a check report tied to ISA-5.1, ISA-18.2 and IEC 61511. Excel and CSV.",
+  "owner": {
+    "name": "Alireza Banisharif"
+  },
+  "plugins": [
+    {
+      "name": "pid-to-io-list",
+      "source": "./",
+      "description": "Turn a P&ID (JSON from the P&ID generator, or a P&ID read from PDF) into an Instrument Index, an I/O List with I/O counts, and a check report tied to ISA-5.1, ISA-18.2 and IEC 61511. Excel and CSV.",
+      "category": "process-engineering",
+      "license": "MIT"
+    }
+  ]
+}

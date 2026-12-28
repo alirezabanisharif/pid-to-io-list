@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import pid_to_io as t  # noqa: E402
 
 IN = os.path.join(ROOT, "examples", "input")
@@ -104,7 +104,7 @@ def test_sil_is_never_filled():
         assert all(x["sil_from_lopa"] == "" and x["sif_id"] == "" for x in r["index"])
         assert all(hits(r, "C5", x["tag"]) for x in r["index"]
                    if x["system"] == "SIS" and x["location"] == "Field")
-    src = open(os.path.join(ROOT, "pid_to_io.py"), encoding="utf-8").read()
+    src = open(os.path.join(ROOT, "scripts", "pid_to_io.py"), encoding="utf-8").read()
     assert not re.search(r"""\[?["']sil_from_lopa["']\]?\s*=[^=]|sil_from_lopa\s*=[^=]""", src)
 
 

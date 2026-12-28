@@ -24,7 +24,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 INDEX_COLS = [

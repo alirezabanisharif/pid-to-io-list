@@ -1,6 +1,6 @@
 # Check report
 
-pid_to_io.py 1.0.0. 7 index rows, 6 I/O signals: **1 errors, 5 warnings**.
+pid_to_io.py 1.1.0. 6 index rows, 2 I/O signals: **1 errors, 5 warnings**.
 
 ## Checks
 
@@ -24,12 +24,16 @@ pid_to_io.py 1.0.0. 7 index rows, 6 I/O signals: **1 errors, 5 warnings**.
 | Warning | C3 | LV-0201 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PI-0203 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PI-0203 | blank: datasheet_no, installation_detail_no, location_plan_no |
-| Warning | C3 | PSV-0201 | blank: datasheet_no, installation_detail_no, location_plan_no |
-| Info | C6 | all | IS 0, non-IS 4, TBD 2 (TBD: protection_concept is blank) |
+| Warning | C3 | PSV-0201 | blank: service_description, datasheet_no, installation_detail_no, location_plan_no |
+| Info | C6 | all | IS 0, non-IS 0, TBD 2 (TBD: protection_concept is blank) |
 | Info | C7 | BPCS AI | 1 used + 1 spare = 2 |
 | Info | C7 | BPCS AO | 1 used + 1 spare = 2 |
-| Info | C7 | BPCS DI | 2 used + 1 spare = 3 |
-| Info | C7 | BPCS DO | 2 used + 1 spare = 3 |
+
+## Notes from reading the P&ID and the index
+
+| Severity | Item | Note |
+|---|---|---|
+| Warning | 40-P-0201 | no signal to this machine and the reader does not record its driver: no motor I/O generated, add the row by hand if it is motor driven |
 
 ## I/O count
 
@@ -37,8 +41,6 @@ pid_to_io.py 1.0.0. 7 index rows, 6 I/O signals: **1 errors, 5 warnings**.
 |---|---|---|---|---|---|
 | BPCS | AI | TBD | 1 | 1 | 2 |
 | BPCS | AO | TBD | 1 | 1 | 2 |
-| BPCS | DI | non-IS | 2 | 1 | 3 |
-| BPCS | DO | non-IS | 2 | 1 | 3 |
 
 Spare = used signals x spare percentage (default 20 %), rounded up per row. Spare cabinet space is not included.
 

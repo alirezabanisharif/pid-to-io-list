@@ -1,0 +1,8 @@
+#!/bin/sh
+# Rebuild every example output.
+cd "$(dirname "$0")" || exit 1
+I=examples/input
+python3 scripts/pid_to_io.py $I/ethanol-column-pid-1_model.json $I/ethanol-column-pid-2_model.json --out examples/ethanol-column
+python3 scripts/pid_to_io.py $I/flare-ko-drum-pid_model.json --out examples/flare-ko-drum
+python3 scripts/pid_to_io.py $I/check-demo-pid_model.json --out examples/check-demo
+python3 scripts/pid_to_io.py $I/check-demo-graph.json --out examples/check-demo-from-pdf
