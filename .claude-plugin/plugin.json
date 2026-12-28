@@ -1,7 +1,7 @@
 {
   "name": "pid-to-io-list",
-  "version": "1.3.0",
-  "description": "Turn a P&ID (JSON from the P&ID generator, or a P&ID read from PDF) and instrument data sheets into an Instrument Index, an I/O List with I/O counts, and a check report tied to ISA-5.1, ISA-18.2 and IEC 61511. Excel and CSV.",
+  "version": "1.4.0",
+  "description": "Turn a P&ID (JSON from the P&ID generator, or a P&ID read from PDF) and instrument data sheets into an Instrument Index, an I/O List with I/O counts, a card and cabinet assignment, and a check report tied to ISA-5.1, ISA-18.2 and IEC 61511. Excel and CSV.",
   "author": {
     "name": "Alireza Banisharif",
     "url": "https://github.com/alirezabanisharif"

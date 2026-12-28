@@ -1,0 +1,7 @@
+﻿system,signal_type,is_circuit,used,spare,total
+BPCS,AI,IS,7,2,9
+BPCS,AO,IS,6,2,8
+BPCS,DI,non-IS,8,2,10
+BPCS,DO,non-IS,8,2,10
+SIS,AI,IS,2,1,3
+SIS,DO,non-IS,4,1,5

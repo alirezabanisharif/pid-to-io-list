@@ -1,7 +1,7 @@
 # Instrument Index and I/O List: data model (v1.2)
 
 Scope of v1: **P&ID (JSON) → Instrument Index → I/O List**, with Excel/CSV export and I/O counts by signal type and system.
-Later: I/O assignment and cabinet sizing (v2), loop diagrams and logic (v2), C&E and SIF list (v3).
+I/O assignment and cabinet sizing: `IO_ASSIGNMENT.md`. Later: loop diagrams and logic (v2), C&E and SIF list (v3).
 
 Rules below are written in our own words with the clause they come from. Do not copy standard text or tables into this repo.
 
@@ -72,7 +72,8 @@ functions (DCS / PLC / SIS bubbles). A shared function has no wiring, so it gets
 | `fail_or_normal_state` | NO/NC for contacts; energized or de-energized in normal operation |
 | `redundancy` | 1oo1, 1oo2, 2oo3 (SIS) |
 | `alarm_priority`, `alarm_class` | From the alarm rationalization (ISA-18.2) |
-| `cabinet`, `rack`, `slot`, `channel`, `cable_no` | Empty in v1. Filled by I/O assignment in v2 |
+| `cabinet`, `rack`, `slot`, `channel` | Filled by the I/O assignment (`--assign`), else empty |
+| `cable_no` | Empty. Reserved for the cable schedule |
 
 ### Default signal mapping from the tag (editable per project)
 
@@ -120,7 +121,8 @@ Data sheets fill blank and TBD fields only and never overwrite the index: see [D
 
 - **SIL determination**: risk assessment (HAZOP/LOPA). The tool only records it.
 - **Hazardous area classification**: an input from the area classification study.
-- **Final I/O assignment, cabinet layout, cable schedule**: v2/v3, and reviewed by the I&C engineer.
+- **Final I/O assignment and cabinet layout**: `--assign` gives a preliminary one, to be reviewed by the I&C engineer and the system vendor.
+- **Cable schedule**: later.
 
 ## Reference library used
 

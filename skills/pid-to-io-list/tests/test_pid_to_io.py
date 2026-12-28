@@ -8,6 +8,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import io_assignment as ia  # noqa: E402
 import pid_to_io as t  # noqa: E402
 
 IN = os.path.join(ROOT, "examples", "input")
@@ -256,6 +257,143 @@ def test_template_columns():
     assert io(r, "FT-101") == [("FT-101", "AI", "BPCS")] and r["io"][0]["is_circuit"] == "IS"
 
 
+FILLED = os.path.join(IN, "ethanol-index-protection-filled.csv")
+
+
+def assigned(index=None, old=None, hw=None, edit=None):
+    """Assign the ethanol column; old = result of an earlier run, edit = change to its register."""
+    hw = dict(ia.load_hardware(), **(hw or {}))
+    with tempfile.TemporaryDirectory() as d:
+        i = FILLED
+        if index:
+            i = os.path.join(d, "i.csv")
+            t.write_csv(i, t.INDEX_COLS, index)
+        o = None
+        if old:
+            reg = copy.deepcopy(old["assignment"]["register"])
+            if edit:
+                edit(reg)
+            o = os.path.join(d, "o.csv")
+            t.write_csv(o, ia.COLS, reg)
+        return t.convert([], i, hardware=hw, assignment=o)
+
+
+def where(res):
+    return {s["io_tag"]: (s["cabinet"], s["rack"], s["slot"], s["channel"]) for s in res["io"]}
+
+
+def index_rows():
+    return t.read_table(FILLED)
+
+
+def test_assignment_every_signal_once():
+    r = assigned()
+    w = where(r)
+    assert len(w) == len(r["io"]) == 35 and all(all(v) for v in w.values()) and len(set(w.values())) == 35
+    used = {s["io_tag"]: (s["cabinet"], s["rack"], s["slot"], s["channel"])
+            for s in r["assignment"]["register"] if s["io_tag"]}
+    assert used == w
+    assert not [f for f in r["findings"] if f["check"] in ("C10", "C11", "C12", "C13", "C14")
+                and f["severity"] != "Info"]
+
+
+def test_assignment_separation():
+    r = assigned()
+    cab, card = {}, {}
+    for s in r["io"]:
+        cab.setdefault(s["cabinet"], set()).add(s["system"])
+        card.setdefault((s["cabinet"], s["rack"], s["slot"]), set()).add(
+            (s["system"], s["signal_type"], s["is_circuit"]))
+    assert all(len(v) == 1 for v in cab.values()) and all(len(v) == 1 for v in card.values())
+    w = where(r)
+    for a in ("P-101", "P-102"):                          # duty and standby pump
+        for k in ("RUN", "START", "TRIP"):
+            assert w[f"{a}A-{k}"][:3] != w[f"{a}B-{k}"][:3]
+
+
+def test_assignment_voted_transmitters():
+    idx = index_rows()
+    lt = next(x for x in idx if x["tag"] == "LT-0105")
+    lt.update(redundancy="2oo3", sif_id="SIF-01")
+    for n in ("LT-0106", "LT-0107"):
+        idx.append(dict(lt, tag=n))
+    r = assigned(idx)
+    w = where(r)
+    assert len({w[n][:3] for n in ("LT-0105", "LT-0106", "LT-0107")}) == 3
+
+    def together(reg):                                    # the engineer puts two of them on one card
+        a = next(x for x in reg if x["io_tag"] == "LT-0106")
+        a["io_tag"] = ""
+        k = next(x for x in reg if x["io_tag"] == "LT-0105")
+        free = next(x for x in reg if (x["cabinet"], x["rack"], x["slot"]) ==
+                    (k["cabinet"], k["rack"], k["slot"]) and not x["io_tag"])
+        free["io_tag"] = "LT-0106"
+    r2 = assigned(idx, r, edit=together)
+    assert [f["severity"] for f in r2["findings"] if f["check"] == "C12"] == ["Error"]
+
+
+def test_assignment_is_stable():
+    r = assigned()
+    w = where(r)
+    assert where(assigned(old=r)) == w
+    idx = [x for x in index_rows() if x["tag"] != "FT-0101"]
+    idx.insert(0, dict(next(x for x in index_rows() if x["tag"] == "PT-0103"), tag="AT-0001"))
+    w2 = where(assigned(idx, r))
+    assert "FT-0101" not in w2 and w2["AT-0001"]
+    assert all(w2[k] == v for k, v in w.items() if k != "FT-0101")
+
+
+def test_assignment_changed_signal_moves():
+    r = assigned()
+    idx = index_rows()
+    next(x for x in idx if x["tag"] == "PT-0103")["protection_concept"] = "Ex d"
+    r2 = assigned(idx, r)
+    assert where(r2)["PT-0103"][:3] != where(r)["PT-0103"][:3]
+    assert any(f["check"] == "C10" and f["severity"] == "Warning" and f["item"] == "PT-0103" for f in r2["findings"])
+
+
+def test_assignment_spares():
+    r = assigned()
+    for g, cs in ia.groups(r["assignment"]["cards"]).items():
+        used = sum(len(c.ch) for c in cs)
+        assert sum(c.size for c in cs) - used >= 0.2 * used, g
+    idx = index_rows()
+    pt = next(x for x in idx if x["tag"] == "PT-0103")
+    idx += [dict(pt, tag=f"PT-9{n:03d}") for n in range(300)]
+    r = assigned(idx)
+    z = next(x for x in r["assignment"]["sizing"] if x["system"] == "BPCS")
+    assert z["used"] == 329 and z["io_cabinets"] == -(-z["racks"] // 3) and z["marshalling_cabinets"] > 1
+    assert len(set(where(r).values())) == 335
+    assert not [f for f in r["findings"] if f["check"] == "C13" and f["severity"] != "Info"]
+
+
+def test_assignment_open_protection_is_reported():
+    idx = index_rows()
+    for x in idx:
+        x["protection_concept"] = ""
+    assert any(f["check"] == "C14" for f in assigned(idx)["findings"])
+
+
+def test_assignment_bad_channel():
+    r = assigned()
+
+    def twice(reg):
+        next(x for x in reg if x["io_tag"] == "FT-0101")["channel"] = 99
+    r2 = assigned(old=r, edit=twice)
+    assert where(r2)["FT-0101"][3] <= 8
+    assert any(f["check"] == "C10" and f["severity"] == "Error" for f in r2["findings"])
+
+
+def test_assignment_excel_round_trip():
+    r = assigned()
+    with tempfile.TemporaryDirectory() as d:
+        t.save(r, d)
+        r2 = t.convert([], os.path.join(d, "instrument_index.xlsx"), hardware=ia.load_hardware(),
+                       assignment=os.path.join(d, "io_assignment.xlsx"))
+    assert where(r2) == where(r)
+    assert not [f for f in r2["findings"] if f["check"] == "C10"]
+
+
 if __name__ == "__main__":
     fs = [(k, v) for k, v in list(globals().items()) if k.startswith("test_")]
     bad = 0
@@ -263,7 +401,7 @@ if __name__ == "__main__":
         try:
             f()
             print("ok   ", k)
-        except Exception as e:  # noqa: BLE001
+        except (Exception, SystemExit) as e:  # noqa: BLE001
             bad += 1
             print("FAIL ", k, type(e).__name__, e)
     print(f"{len(fs) - bad}/{len(fs)} passed")

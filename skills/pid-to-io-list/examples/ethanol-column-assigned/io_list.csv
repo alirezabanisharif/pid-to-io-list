@@ -1,0 +1,36 @@
+﻿io_tag,instrument_tag,loop_number,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
+FT-0101,FT-0101,0101,AI,4-20 mA HART,Input,BPCS,IS,,1oo1,,,BPCS-CAB-01,R01,1,1,,
+FV-0101,FV-0101,0101,AO,4-20 mA HART,Output,BPCS,IS,FC,1oo1,,,BPCS-CAB-01,R01,3,1,,
+TT-0102,TT-0102,0102,AI,4-20 mA HART,Input,BPCS,IS,,1oo1,,,BPCS-CAB-01,R01,1,2,,
+TV-0102,TV-0102,0102,AO,4-20 mA HART,Output,BPCS,IS,FC,1oo1,,,BPCS-CAB-01,R01,3,2,,
+PT-0103,PT-0103,0103,AI,4-20 mA HART,Input,BPCS,IS,,1oo1,,,BPCS-CAB-01,R01,1,3,,
+LT-0104,LT-0104,0104,AI,4-20 mA HART,Input,BPCS,IS,,1oo1,,,BPCS-CAB-01,R01,1,4,,
+LV-0104,LV-0104,0104,AO,4-20 mA HART,Output,BPCS,IS,FO,1oo1,,,BPCS-CAB-01,R01,3,3,,
+LT-0105,LT-0105,0105,AI,4-20 mA HART,Input,SIS,IS,,,,,SIS-CAB-01,R01,1,1,,SIS: LSLL-0105
+PT-0201,PT-0201,0201,AI,4-20 mA HART,Input,BPCS,IS,,1oo1,,,BPCS-CAB-01,R01,1,5,,
+PV-0201,PV-0201,0201,AO,4-20 mA HART,Output,BPCS,IS,FO,1oo1,,,BPCS-CAB-01,R01,3,4,,
+FT-0202,FT-0202,0202,AI,4-20 mA HART,Input,BPCS,IS,,1oo1,,,BPCS-CAB-01,R01,1,6,,
+FV-0202,FV-0202,0202,AO,4-20 mA HART,Output,BPCS,IS,FC,1oo1,,,BPCS-CAB-01,R01,3,5,,
+LT-0203,LT-0203,0203,AI,4-20 mA HART,Input,BPCS,IS,,1oo1,,,BPCS-CAB-01,R01,2,1,,
+LV-0203,LV-0203,0203,AO,4-20 mA HART,Output,BPCS,IS,FC,1oo1,,,BPCS-CAB-01,R01,3,6,,
+LT-0204,LT-0204,0204,AI,4-20 mA HART,Input,SIS,IS,,,,,SIS-CAB-01,R01,1,2,,SIS: LSLL-0204
+P-101A-RUN,P-101A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,4,1,,
+P-101A-FLT,P-101A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,4,2,,
+P-101A-START,P-101A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,6,1,,
+P-101A-STOP,P-101A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,6,2,,
+P-101A-TRIP,P-101A,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,SIS-CAB-01,R01,2,1,,tripped by I-0205
+P-101B-RUN,P-101B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,5,1,,
+P-101B-FLT,P-101B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,5,2,,
+P-101B-START,P-101B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R02,1,1,,
+P-101B-STOP,P-101B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R02,1,2,,
+P-101B-TRIP,P-101B,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,SIS-CAB-01,R01,3,1,,tripped by I-0205
+P-102A-RUN,P-102A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,4,3,,
+P-102A-FLT,P-102A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,4,4,,
+P-102A-START,P-102A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,6,3,,
+P-102A-STOP,P-102A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,6,4,,
+P-102A-TRIP,P-102A,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,SIS-CAB-01,R01,2,2,,tripped by I-0106
+P-102B-RUN,P-102B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,5,3,,
+P-102B-FLT,P-102B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,5,4,,
+P-102B-START,P-102B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R02,1,3,,
+P-102B-STOP,P-102B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R02,1,4,,
+P-102B-TRIP,P-102B,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,SIS-CAB-01,R01,3,2,,tripped by I-0106

@@ -4,6 +4,7 @@
     python3 pid_to_io.py sheet1_model.json sheet2_model.json --out out/
     python3 pid_to_io.py *_model.json --index out/instrument_index.xlsx --out out/
     python3 pid_to_io.py --index out/instrument_index.xlsx --out out/
+    python3 pid_to_io.py --index out/instrument_index.xlsx --assign --out out/
 
 Input: <name>_model.json of claude-pid-generator, or graph.json of its P&ID
 reader (format "pid-graph/1"). The Instrument Index is the master record; the
@@ -24,7 +25,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 INDEX_COLS = [
@@ -632,14 +633,14 @@ def write_csv(path, cols, rows):
         w.writerows(rows)
 
 
-def report(index, io, summary, findings, notes, cfg, log=()):
+def report(index, io, summary, findings, notes, cfg, log=(), assignment=None, checks=None):
     n = Counter(f["severity"] for f in findings)
     esc = lambda s: str(s).replace("|", "\\|")
     L = ["# Check report", "",
          f"pid_to_io.py {VERSION}. {len(index)} index rows, {len(io)} I/O signals: "
          f"**{n['Error']} errors, {n['Warning']} warnings**.", "", "## Checks", "",
          "| Check | What | Errors | Warnings | Basis |", "|---|---|---|---|---|"]
-    for c, (what, basis) in CHECKS.items():
+    for c, (what, basis) in (checks or CHECKS).items():
         k = Counter(f["severity"] for f in findings if f["check"] == c)
         L.append(f"| {c} | {what} | {k['Error']} | {k['Warning']} | {basis} |")
     L += ["", "## Findings", "", "| Severity | Check | Item | Finding |", "|---|---|---|---|"]
@@ -659,8 +660,15 @@ def report(index, io, summary, findings, notes, cfg, log=()):
           f"| {s['total']} |" for s in summary]
     pct = ", ".join(f"{k} {v} %" for k, v in cfg["spare_percent"].items())
     L += ["", f"Spare = used signals x spare percentage ({pct}), rounded up per row. Spare cabinet space "
-          "is not included.", "",
-          "Preliminary engineering data. SIL, area classification and set points are inputs, "
+          "is not included."]
+    if assignment:
+        L += ["", "## I/O assignment", "", f"Hardware: {assignment['hardware']['name']}.", "",
+              "| System | Signals | Channels | Cards | Racks | I/O cabinets | Terminals | Marshalling cabinets |",
+              "|---|---|---|---|---|---|---|---|"]
+        L += ["| " + " | ".join(str(z[k]) for k in ("system", "used", "channels", "cards", "racks", "io_cabinets",
+                                                    "terminals", "marshalling_cabinets")) + " |"
+              for z in assignment["sizing"]]
+    L += ["", "Preliminary engineering data. SIL, area classification and set points are inputs, "
           "and the lists need the review of the responsible I&C engineer."]
     return "\n".join(L) + "\n"
 
@@ -682,7 +690,9 @@ def load_config(path=None):
     return cfg
 
 
-def convert(pids, index_path=None, cfg=None, sheets=()):
+def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignment=None):
+    """hardware: settings of io_assignment.load_hardware(); with it the signals get their channels.
+    assignment: register of the last issue, whose positions are kept."""
     cfg = copy.deepcopy(cfg or load_config())
     if index_path and index_path.lower().endswith(".xlsx"):          # cover data of the edited index
         from epc_workbook import read_cover
@@ -699,8 +709,16 @@ def convert(pids, index_path=None, cfg=None, sheets=()):
         log, clashes = datasheets.apply(index, datasheets.load(sheets), {r["tag"]: r for r in draft}, open_item)
     io, bad = build_io(index, cfg)
     summary = build_summary(io, cfg)
-    return {"index": index, "io": io, "summary": summary, "notes": S.notes, "cfg": cfg,
-            "log": log, "findings": run_checks(index, io, summary, bad, cfg, clashes)}
+    res = {"index": index, "io": io, "summary": summary, "notes": S.notes, "cfg": cfg, "log": log,
+           "findings": run_checks(index, io, summary, bad, cfg, clashes), "assignment": None, "checks": CHECKS}
+    if hardware:
+        import io_assignment
+        res["assignment"], more = io_assignment.assign(index, io, cfg, hardware, assignment)
+        sev = {"Error": 0, "Warning": 1, "Info": 2}
+        res["findings"] += [dict(zip(("check", "severity", "item", "finding"), f)) for f in more]
+        res["findings"].sort(key=lambda f: (sev[f["severity"]], int(f["check"][1:]), f["item"]))
+        res["checks"] = dict(CHECKS, **io_assignment.CHECKS)
+    return res
 
 
 def save(res, out):
@@ -710,14 +728,19 @@ def save(res, out):
     write_csv(p("io_list.csv"), IO_COLS, res["io"])
     write_csv(p("io_summary.csv"), SUMMARY_COLS, res["summary"])
     with open(p("check_report.md"), "w", encoding="utf-8") as fh:
-        fh.write(report(**{k: res[k] for k in ("index", "io", "summary", "findings", "notes", "cfg", "log")}))
+        fh.write(report(**{k: res[k] for k in ("index", "io", "summary", "findings", "notes", "cfg", "log",
+                                               "assignment", "checks")}))
+    if res["assignment"]:
+        import io_assignment
+        write_csv(p("io_assignment.csv"), io_assignment.COLS, res["assignment"]["register"])
     try:
         import openpyxl  # noqa: F401
     except ImportError:
         print("openpyxl is not installed: CSV files only (pip install openpyxl for Excel)")
         return
     import epc_workbook
-    epc_workbook.write(res, p("instrument_index.xlsx"), p("io_list.xlsx"), PID_OWNED, DRAFTED, CHECKS)
+    epc_workbook.write(res, p("instrument_index.xlsx"), p("io_list.xlsx"), PID_OWNED, DRAFTED, res["checks"],
+                       p("io_assignment.xlsx"))
 
 
 def main(argv=None):
@@ -727,12 +750,19 @@ def main(argv=None):
     ap.add_argument("--datasheets", nargs="+", default=[], metavar="READINGS",
                     help="readings of the data sheets (.json, see DATASHEETS.md)")
     ap.add_argument("--config", help="project settings (.json) on top of config/default.json")
+    ap.add_argument("--assign", action="store_true", help="assign the signals to cards, racks and cabinets")
+    ap.add_argument("--hardware", help="card, rack and cabinet data (.json) on top of config/hardware-generic.json")
+    ap.add_argument("--assignment", help="I/O assignment of the last issue (.xlsx or .csv): its positions are kept")
     ap.add_argument("--out", default="out", help="output folder (default: out)")
     ap.add_argument("--strict", action="store_true", help="exit code 1 when a check gives an error")
     a = ap.parse_args(argv)
     if not a.pid and not a.index:
         ap.error("give at least one P&ID JSON or --index")
-    res = convert(a.pid, a.index, load_config(a.config), a.datasheets)
+    hw = None
+    if a.assign or a.hardware or a.assignment:
+        import io_assignment
+        hw = io_assignment.load_hardware(a.hardware)
+    res = convert(a.pid, a.index, load_config(a.config), a.datasheets, hw, a.assignment)
     save(res, a.out)
     n = Counter(f["severity"] for f in res["findings"])
     print(f"{len(res['index'])} index rows, {len(res['io'])} I/O signals, "

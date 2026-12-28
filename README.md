@@ -1,6 +1,6 @@
 # P&ID to Instrument Index and I/O List
 
-Turns the JSON of a P&ID, and the instrument data sheets if you have them, into an Instrument Index, an I/O List, I/O counts and a check report. A tag drawn on the P&ID is never typed again.
+Turns the JSON of a P&ID, and the instrument data sheets if you have them, into an Instrument Index, an I/O List, a channel assignment with cabinet sizing, and a check report. A tag drawn on the P&ID is never typed again.
 
 ![A P&ID, the index rows and the I/O rows made from it](skills/pid-to-io-list/images/pid-to-lists.png)
 
@@ -38,6 +38,21 @@ Attach the instrument data sheets (PDF, scan, Excel or Word) in the same chat. C
 
 *Five sample data sheets read into the ethanol column index. FV-0101 fails closed on the P&ID and open on its data sheet: the tool keeps the index and reports it. [Data sheets](skills/pid-to-io-list/examples/datasheets/sample-datasheets.pdf) · [Readings](skills/pid-to-io-list/examples/datasheets/sample-readings.json) · [Excel](skills/pid-to-io-list/examples/ethanol-column-with-datasheets/instrument_index.xlsx) · [Format](skills/pid-to-io-list/DATASHEETS.md)*
 
+## From the I/O List to cards and cabinets
+
+With `--assign` every signal gets a cabinet, rack, slot and channel, and the cabinets are sized with their spares:
+
+- BPCS and SIS in separate cabinets, IS and non-IS on separate cards
+- pump A and pump B, and voted transmitters, never on the same card
+- 20 % spare channels and slots by default
+- after a P&ID revision, a signal that was already assigned keeps its channel
+
+![Cabinet layout](skills/pid-to-io-list/images/cabinet-layout.png)
+
+*Ethanol column, with sample protection concepts filled in. [Excel](skills/pid-to-io-list/examples/ethanol-column-assigned/io_assignment.xlsx) · [Rules and hardware settings](skills/pid-to-io-list/IO_ASSIGNMENT.md)*
+
+The card sizes and cabinet dimensions are generic placeholders. Replace them with the data of your PLC or DCS in a small JSON file.
+
 ## Install in Claude
 
 **Claude.ai or the desktop app:** on this page choose Code, Download ZIP, and upload that zip on the "Upload a plugin" page. If the page says it finds no manifest, unzip it and zip the contents of the folder again, so that `.claude-plugin` sits at the top of the zip.
@@ -67,7 +82,8 @@ python3 scripts/pid_to_io.py sheet1_model.json sheet2_model.json --out out/
 | `instrument_index.xlsx` / `.csv` | One row per instrument: the master record. Excel adds the cover, the open items and a legend |
 | `io_list.xlsx` / `.csv` | One row per signal, with cover and I/O summary in Excel |
 | `io_summary.csv` | Counts by system, signal type and IS / non-IS, with spares |
-| `check_report.md` | Findings of checks C1 to C9, each with its clause |
+| `io_assignment.xlsx` / `.csv` | With `--assign`: cabinet layout, channel list with spares, cabinet sizing |
+| `check_report.md` | Findings of checks C1 to C14, each with its clause |
 
 ## Working with it
 
@@ -99,7 +115,8 @@ An LSLL drawn as a DCS or SIS bubble is a software limit on a transmitter, so it
 ## What it does not do
 
 - It never computes, suggests or fills a SIL. The value comes from the HAZOP/LOPA team; the tool only reports that it is missing.
-- It does not classify hazardous areas or assign I/O to cabinets.
+- It does not classify hazardous areas.
+- The cabinet sizing covers I/O cards and marshalling only: no controllers, power supplies, heat load or vendor rules.
 - The BPCS / SIS split is read from the bubbles on the P&ID, so it is as good as the drawing.
 - The output is preliminary and needs the review of the responsible I&C engineer.
 
@@ -107,6 +124,6 @@ The columns, the mapping and the basis of each check are in [DATA_MODEL.md](skil
 
 ## Examples and tests
 
-In `skills/pid-to-io-list`, `sh build_examples.sh` rebuilds `examples/`: a two-sheet distillation column, a flare knock-out drum, a sheet with planted faults, and that same sheet read back from its PDF. `python3 tests/test_pid_to_io.py` runs the tests.
+In `skills/pid-to-io-list`, `sh build_examples.sh` rebuilds `examples/`: a two-sheet distillation column (also with data sheets and with I/O assignment), a flare knock-out drum, a sheet with planted faults, and that same sheet read back from its PDF. `python3 tests/test_pid_to_io.py` runs the tests.
 
 MIT License.
