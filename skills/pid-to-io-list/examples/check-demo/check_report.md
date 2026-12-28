@@ -1,6 +1,6 @@
 # Check report
 
-pid_to_io.py 1.2.0. 7 index rows, 6 I/O signals: **1 errors, 5 warnings**.
+pid_to_io.py 1.3.0. 7 index rows, 6 I/O signals: **1 errors, 5 warnings**.
 
 ## Checks
 
@@ -14,6 +14,7 @@ pid_to_io.py 1.2.0. 7 index rows, 6 I/O signals: **1 errors, 5 warnings**.
 | C6 | IS and non-IS signals counted separately | 0 | 0 | IEC 60079-11 6.2.1 (terminals); installation rules are in IEC 60079-14 |
 | C7 | Spare capacity per system and signal type | 0 | 0 | API RP 554:1995 2.4.5.9 (PLC), 2.5.2.9.1 (DCS); project specification overrides |
 | C8 | Every alarm set point has a priority and class | 0 | 0 | ANSI/ISA-18.2-2016 9.2.1 |
+| C9 | Data sheets and index agree | 0 | 0 | Project; data sheet forms per ISA-20-1981, ISA-TR20.00.01 |
 
 ## Findings
 

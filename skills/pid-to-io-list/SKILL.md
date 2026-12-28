@@ -1,6 +1,6 @@
 ---
 name: pid-to-io-list
-description: Make an Instrument Index, an I/O List, I/O counts and a check report from a P&ID. Reads the _model.json of the pid-generator skill or the graph.json of its P&ID reader, and carries an edited index forward after a P&ID revision. Use when the user asks for an instrument index, instrument list, I/O list, IO count, signal list, or to check or update one against a P&ID. Not for loop diagrams, cabinet layout or SIL determination.
+description: Make an Instrument Index, an I/O List, I/O counts and a check report from a P&ID. Reads the _model.json of the pid-generator skill or the graph.json of its P&ID reader, and carries an edited index forward after a P&ID revision. Fills the index from uploaded instrument data sheets and reports where they disagree with the P&ID. Use when the user asks for an instrument index, instrument list, I/O list, IO count, signal list, or to check or update one against a P&ID. Not for loop diagrams, cabinet layout or SIL determination.
 ---
 
 # P&ID to Instrument Index and I/O List
@@ -24,6 +24,23 @@ Run the script; do not write the lists by hand. The Instrument Index is the mast
 3. **Read `out/check_report.md`** and look at the findings against the P&ID before reporting them.
 4. **Deliver** `instrument_index.xlsx`, `io_list.xlsx` and `check_report.md`, with the I/O count per system and the findings that matter: C2 and C4 first, then signals without a system. On a first run the long list of blank fields (C3, C5, C8) is normal: say it is what the engineer still has to fill in.
 
+## Data sheets
+
+When the user uploads instrument data sheets (PDF, scan, Excel, Word), fill the index from them:
+
+1. Read `DATASHEETS.md` for the format and the fields.
+2. Read **every page** of every data sheet, as an image where it is a PDF or a scan, and write one `readings.json`. Leave out what is blank or unreadable.
+3. Check each number in the readings against its page once more before running.
+4. Run with the P&ID and, if there is one, the edited index:
+
+   ```
+   python3 scripts/pid_to_io.py sheet*_model.json --index edited_index.xlsx --datasheets readings.json --out out/
+   ```
+
+5. Report how many tags and fields were filled, every C9 finding (fail position first), what you could not read, and the tags that still have no data sheet. The Data Sheet Log sheet gives the file and page of each value.
+
+Never copy a certified SIL (sil_capability) into `sil_from_lopa`.
+
 ## Document data (cover and title block)
 
 The Excel files are laid out as engineering documents. Client, project, unit, document numbers, revisions and an optional logo come from the `document` block of a `--config` file (see `examples/input/project-ethanol.json`). Ask once for them if the user wants an issued document; leave them blank otherwise, never invent a document number or a signature. Values typed on the Cover sheet of an edited index are read back.
@@ -44,6 +61,7 @@ The Excel files are laid out as engineering documents. Client, project, unit, do
 
 - `scripts/pid_to_io.py`, `scripts/config/default.json`: the converter and its default settings
 - `scripts/epc_workbook.py`: the Excel layout
+- `scripts/datasheets.py`, `DATASHEETS.md`: filling the index from data sheets
 - `templates/`: empty index and I/O List with one example row
 - `examples/`: four worked examples; `sh build_examples.sh` rebuilds them
 - `tests/test_pid_to_io.py`: run `python3 tests/test_pid_to_io.py`

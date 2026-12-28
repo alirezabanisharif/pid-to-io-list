@@ -1,6 +1,6 @@
 # P&ID to Instrument Index and I/O List
 
-Turns the JSON of a P&ID into an Instrument Index, an I/O List, I/O counts and a check report. A tag drawn on the P&ID is never typed again.
+Turns the JSON of a P&ID, and the instrument data sheets if you have them, into an Instrument Index, an I/O List, I/O counts and a check report. A tag drawn on the P&ID is never typed again.
 
 ![A P&ID, the index rows and the I/O rows made from it](skills/pid-to-io-list/images/pid-to-lists.png)
 
@@ -26,6 +26,18 @@ The Excel files are laid out the way an EPC contractor issues them: a cover with
 
 Company, client, project, document numbers, revisions and logo come from a small JSON file ([example](skills/pid-to-io-list/examples/input/project-ethanol.json)) given with `--config`, or are typed on the Cover sheet and read back on the next run.
 
+## Upload the data sheets and it fills the index
+
+Attach the instrument data sheets (PDF, scan, Excel or Word) in the same chat. Claude reads every page and fills ranges, units, signal, area classification, Ex protection and data sheet numbers. The rules are strict on purpose:
+
+- a value that is already in the index is never overwritten, a difference is reported with file and page
+- a fail position that differs from the P&ID is an error
+- the SIL a device is certified for is logged, never used as the SIL the process needs
+
+![Instrument Index filled from data sheets](skills/pid-to-io-list/images/from-datasheets.png)
+
+*Five sample data sheets read into the ethanol column index. FV-0101 fails closed on the P&ID and open on its data sheet: the tool keeps the index and reports it. [Data sheets](skills/pid-to-io-list/examples/datasheets/sample-datasheets.pdf) · [Readings](skills/pid-to-io-list/examples/datasheets/sample-readings.json) · [Excel](skills/pid-to-io-list/examples/ethanol-column-with-datasheets/instrument_index.xlsx) · [Format](skills/pid-to-io-list/DATASHEETS.md)*
+
 ## Install in Claude
 
 **Claude.ai or the desktop app:** on this page choose Code, Download ZIP, and upload that zip on the "Upload a plugin" page. If the page says it finds no manifest, unzip it and zip the contents of the folder again, so that `.claude-plugin` sits at the top of the zip.
@@ -37,7 +49,7 @@ Company, client, project, document numbers, revisions and logo come from a small
 /plugin install pid-to-io-list@pid-to-io-list
 ```
 
-Then ask: *"Make the instrument index and I/O list from this P&ID"*, with the JSON files attached.
+Then ask: *"Make the instrument index and I/O list from this P&ID and these data sheets"*, with the files attached.
 
 ## Or run the script yourself
 
@@ -55,7 +67,7 @@ python3 scripts/pid_to_io.py sheet1_model.json sheet2_model.json --out out/
 | `instrument_index.xlsx` / `.csv` | One row per instrument: the master record. Excel adds the cover, the open items and a legend |
 | `io_list.xlsx` / `.csv` | One row per signal, with cover and I/O summary in Excel |
 | `io_summary.csv` | Counts by system, signal type and IS / non-IS, with spares |
-| `check_report.md` | Findings of checks C1 to C8, each with its clause |
+| `check_report.md` | Findings of checks C1 to C9, each with its clause |
 
 ## Working with it
 

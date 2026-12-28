@@ -1,0 +1,109 @@
+{
+ "format": "datasheet-readings/1",
+ "datasheets": [
+  {
+   "tags": [
+    "FT-0101"
+   ],
+   "datasheet_no": "DS-FT-0101",
+   "source": {
+    "file": "sample-datasheets.pdf",
+    "page": 1
+   },
+   "values": {
+    "instrument_type": "Differential pressure flow transmitter",
+    "signal_spec": "4-20 mA HART",
+    "hazardous_area": "Zone 2 IIA T3",
+    "protection_concept": "Ex ia",
+    "pid_drawing": "10-DD-01-PR-PID-0001",
+    "range_min": 0,
+    "range_max": 12000,
+    "range_units": "kg/h",
+    "line_or_equipment": "4\"-P-10100-A1-N"
+   }
+  },
+  {
+   "tags": [
+    "TT-0102"
+   ],
+   "datasheet_no": "DS-TT-0102",
+   "source": {
+    "file": "sample-datasheets.pdf",
+    "page": 2
+   },
+   "values": {
+    "instrument_type": "Head-mounted temperature transmitter, Pt100",
+    "signal_spec": "4-20 mA HART",
+    "hazardous_area": "Zone 2 IIA T3",
+    "protection_concept": "Ex ia",
+    "pid_drawing": "10-DD-01-PR-PID-0001",
+    "range_min": 0,
+    "range_max": 150,
+    "range_units": "°C",
+    "line_or_equipment": "C-101"
+   }
+  },
+  {
+   "tags": [
+    "PT-0103"
+   ],
+   "datasheet_no": "DS-PT-0103",
+   "source": {
+    "file": "sample-datasheets.pdf",
+    "page": 3
+   },
+   "values": {
+    "instrument_type": "Gauge pressure transmitter",
+    "signal_spec": "4-20 mA HART",
+    "hazardous_area": "Zone 2 IIA T3",
+    "protection_concept": "Ex ia",
+    "pid_drawing": "10-DD-01-PR-PID-0001",
+    "range_min": 0,
+    "range_max": 4,
+    "range_units": "barg",
+    "line_or_equipment": "12\"-P-10101-A1-H"
+   }
+  },
+  {
+   "tags": [
+    "LT-0105"
+   ],
+   "datasheet_no": "DS-LT-0105",
+   "source": {
+    "file": "sample-datasheets.pdf",
+    "page": 4
+   },
+   "values": {
+    "instrument_type": "Guided wave radar level transmitter",
+    "signal_spec": "4-20 mA HART",
+    "hazardous_area": "Zone 2 IIA T3",
+    "protection_concept": "Ex ia",
+    "pid_drawing": "10-DD-01-PR-PID-0001",
+    "range_min": 0,
+    "range_max": 1800,
+    "range_units": "mm",
+    "line_or_equipment": "C-101"
+   },
+   "sil_capability": "SIL 2 capable (IEC 61508)"
+  },
+  {
+   "tags": [
+    "FV-0101"
+   ],
+   "datasheet_no": "DS-FV-0101",
+   "source": {
+    "file": "sample-datasheets.pdf",
+    "page": 5
+   },
+   "values": {
+    "instrument_type": "Globe control valve with smart positioner",
+    "signal_spec": "4-20 mA HART",
+    "hazardous_area": "Zone 2 IIA T3",
+    "protection_concept": "Ex ia",
+    "pid_drawing": "10-DD-01-PR-PID-0001",
+    "fail_or_normal_state": "Fail open",
+    "line_or_equipment": "4\"-P-10100-A1-N"
+   }
+  }
+ ]
+}

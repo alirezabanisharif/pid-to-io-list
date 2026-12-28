@@ -41,7 +41,8 @@ INDEX_HEAD = [
                            ("sil_from_lopa", "SIL (from LOPA)", 8, 1)]),
     ("HAZARDOUS AREA", [("hazardous_area", "Area class.", 12, 1), ("protection_concept", "Ex protection", 9, 1)]),
     ("P&ID ISSUE", [("status", "Status", 7, 1), ("revision", "Rev.", 5, 1)]),
-    ("I/O", [("io_signals", "I/O signals", 24, 0), ("fail_or_normal_state", "Fail / normal state", 9, 1),
+    ("I/O", [("io_signals", "I/O signals", 24, 0), ("signal_spec", "Signal spec.", 15, 0),
+             ("fail_or_normal_state", "Fail / normal state", 9, 1),
              ("redundancy", "Voting", 7, 1)]),
     ("ALARM RATIONALIZATION", [("alarm_priority", "Priority", 9, 1), ("alarm_class", "Class", 13, 1)]),
     ("SIS / BPCS SHARING", [("also_used_by", "Also used by", 8, 1),
@@ -302,6 +303,22 @@ def open_items(wb, doc, number, findings, notes, checks):
     page(ws, doc, number)
 
 
+def sheet_log(wb, doc, number, log):
+    ws = wb.create_sheet("Data Sheet Log")
+    for c, w in enumerate((16, 22, 42, 46, 34, 26), 1):
+        ws.column_dimensions[L(c)].width = w
+    title_block(ws, doc, "DATA SHEET LOG", number, 6)
+    names = {k: lab for _, fs in INDEX_HEAD for k, lab, _, _ in fs}
+    names.update(range_min="Range min", range_max="Range max", range_units="Range units",
+                 sil_capability="SIL capability", alarm_LL="Set point LL", alarm_L="Set point L",
+                 alarm_H="Set point H", alarm_HH="Set point HH")
+    end = table(ws, 5, ("Tag no.", "Field", "Value", "Action", "Source", "Checked by"),
+                [(x["tag"], names.get(x["field"], x["field"]), str(x["value"]), x["action"], x["source"], "")
+                 for x in log])
+    ws.freeze_panes, ws.auto_filter.ref, ws.print_title_rows = "A6", f"A5:F{end}", "1:5"
+    page(ws, doc, number)
+
+
 def legend(wb, doc, number, checks):
     ws = wb.create_sheet("Legend")
     for c, w in enumerate((20, 20, 42, 42, 16, 18), 1):
@@ -387,6 +404,8 @@ def write(res, index_path, io_path, pid_owned, drafted, checks):
     cover_sheet(wb, doc, "INSTRUMENT INDEX", ino, iono, drawings)
     list_sheet(wb, "Instrument Index", "INSTRUMENT INDEX", ino, doc, INDEX_HEAD, res["index"], owner)
     open_items(wb, doc, ino, res["findings"], res["notes"], checks)
+    if res.get("log"):
+        sheet_log(wb, doc, ino, res["log"])
     legend(wb, doc, ino, checks)
     wb.active = 1
     wb.save(index_path)

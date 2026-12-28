@@ -150,6 +150,69 @@ def test_every_field_is_printed():
     assert [f[0] for _, fs in e.IO_HEAD for f in fs] == t.IO_COLS
 
 
+SHEETS = os.path.join(ROOT, "examples", "datasheets", "sample-readings.json")
+
+
+def readings(edit):
+    """Convert the column with an edited copy of the sample readings."""
+    d = json.load(open(SHEETS, encoding="utf-8"))
+    edit(d["datasheets"])
+    with tempfile.TemporaryDirectory() as tmp:
+        p = os.path.join(tmp, "r.json")
+        json.dump(d, open(p, "w", encoding="utf-8"))
+        return t.convert(COL, sheets=[p])
+
+
+def test_datasheets_fill_blank_fields():
+    r = t.convert(COL, sheets=[SHEETS])
+    x = row(r, "FT-0101")
+    assert (x["datasheet_no"], x["range_max"], x["range_units"], x["protection_concept"]) == \
+           ("DS-FT-0101", 12000, "kg/h", "Ex ia")
+    assert x["instrument_type"].startswith("Differential")
+    assert next(z for z in r["io"] if z["io_tag"] == "FT-0101")["is_circuit"] == "IS"
+    assert row(r, "FT-0202")["datasheet_no"] == ""
+    with tempfile.TemporaryDirectory() as d:
+        t.save(r, d)                                 # with the Data Sheet Log sheet
+        assert os.path.getsize(os.path.join(d, "instrument_index.xlsx")) > 0
+    assert all(z["source"].startswith("sample-datasheets.pdf, p. ") for z in r["log"])
+
+
+def test_datasheet_conflicts_are_reported_not_applied():
+    r = t.convert(COL, sheets=[SHEETS])
+    assert row(r, "FV-0101")["fail_or_normal_state"] == "FC"             # the data sheet says fail open
+    assert [f["severity"] for f in hits(r, "C9", "FV-0101")] == ["Error"]
+    assert not hits(r, "C9", "FT-0101")
+    with tempfile.TemporaryDirectory() as d:
+        a = t.convert(COL)
+        row(a, "FT-0101").update(range_min=0, range_max="10 000", range_units="kg/h")
+        t.save(a, d)
+        b = t.convert(COL, os.path.join(d, "instrument_index.xlsx"), sheets=[SHEETS])
+        assert row(b, "FT-0101")["range_max"] == "10 000" and hits(b, "C9", "FT-0101")
+    r = readings(lambda s: s[0]["values"].update(line_or_equipment="OTHER"))
+    assert hits(r, "C9", "FT-0101") and row(r, "FT-0101")["line_or_equipment"] != "OTHER"
+    r = readings(lambda s: s[0].update(tags=["FT-9999"]))
+    assert hits(r, "C9", "FT-9999") and not [x for x in r["index"] if x["tag"] == "FT-9999"]
+
+
+def test_certified_sil_is_not_the_target_sil():
+    r = t.convert(COL, sheets=[SHEETS])
+    assert row(r, "LT-0105")["sil_from_lopa"] == "" and hits(r, "C5", "LT-0105")
+    assert [x["value"] for x in r["log"] if x["field"] == "sil_capability"] == ["SIL 2 capable (IEC 61508)"]
+    try:
+        readings(lambda s: s[0]["values"].update(sil_from_lopa="SIL 2"))
+    except SystemExit as e:
+        assert "sil_capability" in str(e)
+    else:
+        raise AssertionError("sil_from_lopa from a data sheet was accepted")
+
+
+def test_numbers_compare():
+    import datasheets as d
+    assert d.same("range_max", "12 000", 12000) and d.same("range_max", "1,800", 1800)
+    assert d.same("range_max", "0,5", 0.5) and not d.same("range_max", 10, 100)
+    assert d.same("range_units", "\u00b0C", "degC") and d.same("fail_or_normal_state", "Fail closed", "FC")
+
+
 def test_is_circuit():
     f = t.is_circuit
     assert [f("Ex ia"), f("Ex ib IIC T4"), f("ia"), f("Ex d"), f("none"), f(""), f("TBD")] == \

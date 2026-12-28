@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P&ID (JSON) -> Instrument Index -> I/O List -> check report.
+"""P&ID (JSON) and data sheets -> Instrument Index -> I/O List -> check report.
 
     python3 pid_to_io.py sheet1_model.json sheet2_model.json --out out/
     python3 pid_to_io.py *_model.json --index out/instrument_index.xlsx --out out/
@@ -24,7 +24,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 INDEX_COLS = [
@@ -34,7 +34,7 @@ INDEX_COLS = [
     "alarm_LL", "alarm_L", "alarm_H", "alarm_HH", "system", "sif_id", "sil_from_lopa",
     "hazardous_area", "protection_concept", "status", "revision",
     # added in data model v1.1: what the I/O List needs and the index did not hold
-    "io_signals", "fail_or_normal_state", "redundancy", "alarm_priority", "alarm_class",
+    "io_signals", "signal_spec", "fail_or_normal_state", "redundancy", "alarm_priority", "alarm_class",
     "also_used_by", "sharing_justification", "remarks"]
 IO_COLS = [
     "io_tag", "instrument_tag", "loop_number", "signal_type", "signal_spec", "direction",
@@ -484,7 +484,8 @@ def build_io(index, cfg):
             rows.append(dict(dict.fromkeys(IO_COLS, ""), **{
                 "io_tag": f"{r['tag']}-{suffix}" if suffix else r["tag"],
                 "instrument_tag": r["tag"], "loop_number": r["loop_number"], "signal_type": typ,
-                "signal_spec": cfg["signal_spec"]["motor " + typ if motor else typ],
+                "signal_spec": r["signal_spec"] if not suffix and not blank(r["signal_spec"])
+                else cfg["signal_spec"]["motor " + typ if motor else typ],
                 "direction": SIGNAL_TYPES[typ], "system": system or r["system"],
                 "is_circuit": "non-IS" if motor and open_item(r["protection_concept"])
                 else is_circuit(r["protection_concept"]),
@@ -521,11 +522,12 @@ CHECKS = {
            "IEC 60079-11 6.2.1 (terminals); installation rules are in IEC 60079-14"),
     "C7": ("Spare capacity per system and signal type",
            "API RP 554:1995 2.4.5.9 (PLC), 2.5.2.9.1 (DCS); project specification overrides"),
-    "C8": ("Every alarm set point has a priority and class", "ANSI/ISA-18.2-2016 9.2.1")}
+    "C8": ("Every alarm set point has a priority and class", "ANSI/ISA-18.2-2016 9.2.1"),
+    "C9": ("Data sheets and index agree", "Project; data sheet forms per ISA-20-1981, ISA-TR20.00.01")}
 
 
-def run_checks(index, io, summary, bad, cfg):
-    F = []
+def run_checks(index, io, summary, bad, cfg, clashes=()):
+    F = [dict(zip(("check", "severity", "item", "finding"), c)) for c in clashes]
     add = lambda c, sev, tag, text: F.append({"check": c, "severity": sev, "item": tag, "finding": text})
     is_motor = lambda r: str(r["instrument_type"]).lower().startswith("motor (")
     for r in index:
@@ -630,7 +632,7 @@ def write_csv(path, cols, rows):
         w.writerows(rows)
 
 
-def report(index, io, summary, findings, notes, cfg):
+def report(index, io, summary, findings, notes, cfg, log=()):
     n = Counter(f["severity"] for f in findings)
     esc = lambda s: str(s).replace("|", "\\|")
     L = ["# Check report", "",
@@ -646,6 +648,11 @@ def report(index, io, summary, findings, notes, cfg):
         L += ["", "## Notes from reading the P&ID and the index", "",
               "| Severity | Item | Note |", "|---|---|---|"]
         L += [f"| {s} | {esc(t)} | {esc(x)} |" for s, t, x in notes]
+    if log:
+        L += ["", "## Values taken from data sheets", "", "| Tag | Field | Value | Action | Source |",
+              "|---|---|---|---|---|"]
+        L += ["| " + " | ".join(esc(x[k]) for k in ("tag", "field", "value", "action", "source")) + " |"
+              for x in log]
     L += ["", "## I/O count", "", "| System | Type | IS / non-IS | Used | Spare | Total |",
           "|---|---|---|---|---|---|"]
     L += [f"| {s['system']} | {s['signal_type']} | {s['is_circuit']} | {s['used']} | {s['spare']} "
@@ -675,7 +682,7 @@ def load_config(path=None):
     return cfg
 
 
-def convert(pids, index_path=None, cfg=None):
+def convert(pids, index_path=None, cfg=None, sheets=()):
     cfg = copy.deepcopy(cfg or load_config())
     if index_path and index_path.lower().endswith(".xlsx"):          # cover data of the edited index
         from epc_workbook import read_cover
@@ -684,11 +691,16 @@ def convert(pids, index_path=None, cfg=None):
                 cfg["document"][k] = v
     S = read_pid(pids)
     old = read_table(index_path) if index_path else []
-    index = merge(build_index(S, cfg), old, S) if pids else copy.deepcopy(old)
+    draft = build_index(S, cfg) if pids else []
+    index = merge(draft, old, S) if pids else copy.deepcopy(old)
+    log, clashes = [], []
+    if sheets:
+        import datasheets
+        log, clashes = datasheets.apply(index, datasheets.load(sheets), {r["tag"]: r for r in draft}, open_item)
     io, bad = build_io(index, cfg)
     summary = build_summary(io, cfg)
     return {"index": index, "io": io, "summary": summary, "notes": S.notes, "cfg": cfg,
-            "findings": run_checks(index, io, summary, bad, cfg)}
+            "log": log, "findings": run_checks(index, io, summary, bad, cfg, clashes)}
 
 
 def save(res, out):
@@ -698,7 +710,7 @@ def save(res, out):
     write_csv(p("io_list.csv"), IO_COLS, res["io"])
     write_csv(p("io_summary.csv"), SUMMARY_COLS, res["summary"])
     with open(p("check_report.md"), "w", encoding="utf-8") as fh:
-        fh.write(report(**{k: res[k] for k in ("index", "io", "summary", "findings", "notes", "cfg")}))
+        fh.write(report(**{k: res[k] for k in ("index", "io", "summary", "findings", "notes", "cfg", "log")}))
     try:
         import openpyxl  # noqa: F401
     except ImportError:
@@ -712,13 +724,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("pid", nargs="*", help="model.json (P&ID generator) or graph.json (P&ID reader)")
     ap.add_argument("--index", help="edited Instrument Index (.xlsx or .csv) to carry forward")
+    ap.add_argument("--datasheets", nargs="+", default=[], metavar="READINGS",
+                    help="readings of the data sheets (.json, see DATASHEETS.md)")
     ap.add_argument("--config", help="project settings (.json) on top of config/default.json")
     ap.add_argument("--out", default="out", help="output folder (default: out)")
     ap.add_argument("--strict", action="store_true", help="exit code 1 when a check gives an error")
     a = ap.parse_args(argv)
     if not a.pid and not a.index:
         ap.error("give at least one P&ID JSON or --index")
-    res = convert(a.pid, a.index, load_config(a.config))
+    res = convert(a.pid, a.index, load_config(a.config), a.datasheets)
     save(res, a.out)
     n = Counter(f["severity"] for f in res["findings"])
     print(f"{len(res['index'])} index rows, {len(res['io'])} I/O signals, "

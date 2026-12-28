@@ -1,4 +1,4 @@
-# Instrument Index and I/O List: data model (v1.1)
+# Instrument Index and I/O List: data model (v1.2)
 
 Scope of v1: **P&ID (JSON) → Instrument Index → I/O List**, with Excel/CSV export and I/O counts by signal type and system.
 Later: I/O assignment and cabinet sizing (v2), loop diagrams and logic (v2), C&E and SIF list (v3).
@@ -38,6 +38,7 @@ Rules below are written in our own words with the clause they come from. Do not 
 | `protection_concept` | Ex ia, Ex ib, Ex d... | IEC 60079-11 (intrinsic safety) |
 | `status`, `revision` | IFD / IFC / As-built, revision | Document control |
 | `io_signals` | Physical signals of this device, e.g. `AI`, `DO; ZSO:DI; ZSC:DI`, `TRIP:DO@SIS` | Drafted from the default mapping, editable |
+| `signal_spec` | Signal of this device; blank = project default per signal type | Data sheet |
 | `fail_or_normal_state` | FC / FO / FL from the P&ID; normal state of the output | P&ID JSON, then project |
 | `redundancy` | Voting, 1oo1, 1oo2, 2oo3 | Safety requirements specification |
 | `alarm_priority`, `alarm_class` | One value for all limits, or per limit: `H:2; HH:1` | ISA-18.2, clause 9.2.1 |
@@ -45,7 +46,7 @@ Rules below are written in our own words with the clause they come from. Do not 
 | `sharing_justification` | Why the sharing is acceptable, with the document number | IEC 61511-1:2003 §11.2.4, §11.2.10 |
 | `remarks` | Free text | Project |
 
-**Why the last eight columns (new in v1.1).** The I/O List is computed from the index alone. In the first
+**Why the last nine columns (new since v1.1).** The I/O List is computed from the index alone. In the first
 draft it had columns (voting, alarm priority, normal state) with no source in the index, so they could
 only have been typed into the I/O List, against section 1. They now live in the index.
 
@@ -104,12 +105,16 @@ reported.
 | C7 | Spare capacity shown per system and signal type | Info | API RP 554 (1995) §2.4.5.9 (PLC): at least 20% spare capacity plus 20% spare space; §2.5.2.9.1 (DCS): design for point count + 30%, at least 10% installed spare. *Project or company specs override; the 1995 edition is superseded: check API RP 554 Part 2, 2nd ed. (2023).* The tool uses 20% of the used signals, rounded up, set in `scripts/config/default.json`. |
 | C8 | Every alarm set point has a priority and class | Warning | ANSI/ISA-18.2-2016 §9.2.1 (documented for every rationalized alarm) |
 
+| C9 | Data sheets and index agree. A fail position that differs is an error, other values a warning | Error / Warning | Project. Data sheet forms per ISA-20-1981 and ISA-TR20.00.01 |
+
+Data sheets fill blank and TBD fields only and never overwrite the index: see [DATASHEETS.md](DATASHEETS.md). The SIL a device is certified for is logged, not used.
+
 ## 5. Outputs (v1)
 
 1. `instrument_index.xlsx`: one row per instrument, with cover, open items and legend
 2. `io_list.xlsx`: one row per signal, with cover and I/O summary
 3. `io_summary`: counts by system × signal type × IS/non-IS, with spares added
-4. `check_report`: C1 to C8 findings
+4. `check_report`: C1 to C9 findings
 
 ## 6. Not in v1, and never automatic
 
