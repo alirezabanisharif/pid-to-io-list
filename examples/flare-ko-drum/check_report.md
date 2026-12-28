@@ -1,0 +1,65 @@
+# Check report
+
+pid_to_io.py 1.0.0. 18 index rows, 17 I/O signals: **4 errors, 17 warnings**.
+
+## Checks
+
+| Check | What | Errors | Warnings | Basis |
+|---|---|---|---|---|
+| C1 | Every instrument has a loop number | 0 | 0 | ANSI/ISA-5.1-2009 A.2.2, A.4 |
+| C2 | Every tag is unique | 0 | 0 | ANSI/ISA-5.1-2009 A.3.2 |
+| C3 | Minimum index fields are filled or marked TBD | 0 | 10 | ANSI/ISA-5.1-2009 A.2.2 |
+| C4 | SIS devices and logic not shared with the BPCS without a recorded justification | 0 | 0 | IEC 61511-1:2003 11.2.4, 11.2.10 (superseded by edition 2, 2016) |
+| C5 | SIL from HAZOP/LOPA recorded for every SIS instrument | 4 | 4 | IEC 61511-1:2003 9.2.2, 10.3.1 |
+| C6 | IS and non-IS signals counted separately | 0 | 0 | IEC 60079-11 6.2.1 (terminals); installation rules are in IEC 60079-14 |
+| C7 | Spare capacity per system and signal type | 0 | 0 | API RP 554:1995 2.4.5.9 (PLC), 2.5.2.9.1 (DCS); project specification overrides |
+| C8 | Every alarm set point has a priority and class | 0 | 3 | ANSI/ISA-18.2-2016 9.2.1 |
+
+## Findings
+
+| Severity | Check | Item | Finding |
+|---|---|---|---|
+| Error | C5 | 30-P-0004A | sil_from_lopa missing: enter the value from the HAZOP/LOPA report |
+| Error | C5 | 30-P-0004B | sil_from_lopa missing: enter the value from the HAZOP/LOPA report |
+| Error | C5 | LT-0111 | sil_from_lopa missing: enter the value from the HAZOP/LOPA report |
+| Error | C5 | SDV-0110 | sil_from_lopa missing: enter the value from the HAZOP/LOPA report |
+| Warning | C3 | LG-0110 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | LT-0110 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | LT-0111 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | PI-0112A | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | PI-0112B | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | PI-0113A | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | PI-0113B | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | PT-0110 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | SDV-0110 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | TT-0110 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C5 | 30-P-0004A | sif_id missing: which safety function does it belong to? |
+| Warning | C5 | 30-P-0004B | sif_id missing: which safety function does it belong to? |
+| Warning | C5 | LT-0111 | sif_id missing: which safety function does it belong to? |
+| Warning | C5 | SDV-0110 | sif_id missing: which safety function does it belong to? |
+| Warning | C8 | LT-0110 | alarm/trip limit: no value for L, H, HH; no priority for L, H, HH; no class for L, H, HH |
+| Warning | C8 | LT-0111 | alarm/trip limit: no value for LL; no priority for LL; no class for LL |
+| Warning | C8 | TT-0110 | alarm/trip limit: no value for H; no priority for H; no class for H |
+| Info | C6 | all | IS 0, non-IS 10, TBD 7 (TBD: protection_concept is blank) |
+| Info | C7 | BPCS AI | 3 used + 1 spare = 4 |
+| Info | C7 | BPCS DI | 4 used + 1 spare = 5 |
+| Info | C7 | BPCS DO | 4 used + 1 spare = 5 |
+| Info | C7 | SIS AI | 1 used + 1 spare = 2 |
+| Info | C7 | SIS DI | 2 used + 1 spare = 3 |
+| Info | C7 | SIS DO | 3 used + 2 spare = 5 |
+
+## I/O count
+
+| System | Type | IS / non-IS | Used | Spare | Total |
+|---|---|---|---|---|---|
+| BPCS | AI | TBD | 3 | 1 | 4 |
+| BPCS | DI | non-IS | 4 | 1 | 5 |
+| BPCS | DO | non-IS | 4 | 1 | 5 |
+| SIS | AI | TBD | 1 | 1 | 2 |
+| SIS | DI | TBD | 2 | 1 | 3 |
+| SIS | DO | TBD | 1 | 1 | 2 |
+| SIS | DO | non-IS | 2 | 1 | 3 |
+
+Spare = used signals x spare percentage (default 20 %), rounded up per row. Spare cabinet space is not included.
+
+Preliminary engineering data. SIL, area classification and set points are inputs, and the lists need the review of the responsible I&C engineer.

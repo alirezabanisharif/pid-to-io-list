@@ -1,0 +1,7 @@
+﻿io_tag,instrument_tag,loop_number,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
+LT-0201,LT-0201,0201,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
+LV-0201,LV-0201,0201,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,
+40-P-0201-RUN,40-P-0201,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
+40-P-0201-FLT,40-P-0201,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
+40-P-0201-START,40-P-0201,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
+40-P-0201-STOP,40-P-0201,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,

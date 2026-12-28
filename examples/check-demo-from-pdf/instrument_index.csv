@@ -1,0 +1,7 @@
+﻿tag,loop_number,measured_variable,function,service_description,instrument_type,pid_drawing,line_or_equipment,location,datasheet_no,installation_detail_no,location_plan_no,range_min,range_max,range_units,alarm_LL,alarm_L,alarm_H,alarm_HH,system,sif_id,sil_from_lopa,hazardous_area,protection_concept,status,revision,io_signals,fail_or_normal_state,redundancy,alarm_priority,alarm_class,also_used_by,sharing_justification,remarks
+LIC-0201,0201,L,IC,,DCS function,40-DD-02-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFR,A,none,,,,,,,
+LT-0201,0201,L,T,"Level, SEPARATOR (40-V-0201)",Level transmitter,40-DD-02-PR-PID-0001,40-V-0201,Field,,,,,,,,,,,BPCS,,,,,IFR,A,AI,,1oo1,,,,,
+LV-0201,0201,L,V,"Level control valve, line 3""-P-40204-A1-N",Control valve,40-DD-02-PR-PID-0001,"3""-P-40204-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFR,A,AO,FC,1oo1,,,,,
+PSV-0201,0201,PS,V,,Relief valve,40-DD-02-PR-PID-0001,,Field,,,,,,,,,,,,,,,,IFR,A,none,,,,,,,"10 barg, 1""D2"", BLOCKED OUTLET"
+PI-0203,0203,P,I,"Pressure, line 4""-P-40201-A1-N",Pressure indicator,40-DD-02-PR-PID-0001,"4""-P-40201-A1-N",Field,,,,,,,,,,,,,,,,IFR,A,none,,,,,,,
+PI-0203,0203,P,I,"Pressure, line 3""-P-40204-A1-N",Pressure indicator,40-DD-02-PR-PID-0001,"3""-P-40204-A1-N",Field,,,,,,,,,,,,,,,,IFR,A,none,,,,,,,

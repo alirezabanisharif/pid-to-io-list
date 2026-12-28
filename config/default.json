@@ -1,0 +1,22 @@
+{
+  "signals": {
+    "transmitter": "AI",
+    "switch": "DI",
+    "control_valve": "AO",
+    "onoff_valve": "DO; ZSO:DI; ZSC:DI",
+    "motor": "RUN:DI; FLT:DI; START:DO; STOP:DO",
+    "motor_trip": "TRIP:DO@SIS"
+  },
+  "signal_spec": {
+    "AI": "4-20 mA HART",
+    "AO": "4-20 mA HART",
+    "DI": "24 VDC, dry contact",
+    "DO": "24 VDC",
+    "motor DI": "24 VDC, dry contact from MCC",
+    "motor DO": "24 VDC, interposing relay in MCC"
+  },
+  "motor_system": "BPCS",
+  "spare_percent": {
+    "default": 20
+  }
+}

@@ -1,0 +1,2 @@
+io_tag,instrument_tag,loop_number,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
+FT-101,FT-101,101,AI,4-20 mA HART,Input,BPCS,IS,,1oo1,,,,,,,,

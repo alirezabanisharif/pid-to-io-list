@@ -1,0 +1,19 @@
+﻿tag,loop_number,measured_variable,function,service_description,instrument_type,pid_drawing,line_or_equipment,location,datasheet_no,installation_detail_no,location_plan_no,range_min,range_max,range_units,alarm_LL,alarm_L,alarm_H,alarm_HH,system,sif_id,sil_from_lopa,hazardous_area,protection_concept,status,revision,io_signals,fail_or_normal_state,redundancy,alarm_priority,alarm_class,also_used_by,sharing_justification,remarks
+UY-0101,0101,U,Y,,PLC function,30-DD-01-PR-PID-0001,,PLC,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,
+I-0104,0104,,I,,Interlock (SIS logic),30-DD-01-PR-PID-0001,,SIS,,,,,,,,,,,SIS,,,,,IFD,B,none,,,,,,,
+LG-0110,0110,L,G,"Level, HC flare KO drum (30-D-0004)",Level gauge glass,30-DD-01-PR-PID-0001,30-D-0004,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,
+LI-0110,0110,L,I,,DCS function,30-DD-01-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,
+LT-0110,0110,L,T,"Level, HC flare KO drum (30-D-0004)",Level transmitter,30-DD-01-PR-PID-0001,30-D-0004,Field,,,,,,,,TBD,TBD,TBD,BPCS,,,,,IFD,B,AI,,1oo1,,,,,
+PI-0110,0110,P,I,,DCS function,30-DD-01-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,
+PT-0110,0110,P,T,"Pressure, line 30""-FLG-00916-A12NR-PT",Pressure transmitter,30-DD-01-PR-PID-0001,"30""-FLG-00916-A12NR-PT",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AI,,1oo1,,,,,
+SDV-0110,0110,,SDV,"Shutdown valve, line 6""-FLL-00911-A12NR-E",Shutdown valve,30-DD-01-PR-PID-0001,"6""-FLL-00911-A12NR-E",Field,,,,,,,,,,,SIS,,,,,IFD,B,DO; ZSO:DI; ZSC:DI,FC,,,,,,SIS: I-0104
+TI-0110,0110,T,I,,DCS function,30-DD-01-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,
+TT-0110,0110,T,T,"Temperature, HC flare KO drum (30-D-0004)",Temperature transmitter,30-DD-01-PR-PID-0001,30-D-0004,Field,,,,,,,,,TBD,,BPCS,,,,,IFD,B,AI,,1oo1,,,,,
+LSLL-0111,0111,L,SLL,,SIS function,30-DD-01-PR-PID-0001,,SIS,,,,,,,,,,,SIS,,,,,IFD,B,none,,,,,,,
+LT-0111,0111,L,T,"Level, HC flare KO drum (30-D-0004)",Level transmitter,30-DD-01-PR-PID-0001,30-D-0004,Field,,,,,,,TBD,,,,SIS,,,,,IFD,B,AI,,,,,,,SIS: LSLL-0111
+PI-0112A,0112A,P,I,"Pressure, Flare pumps 30-P-0004A/B",Pressure indicator,30-DD-01-PR-PID-0001,30-P-0004A,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,
+PI-0112B,0112B,P,I,"Pressure, Flare pumps 30-P-0004A/B (30-P-0004B)",Pressure indicator,30-DD-01-PR-PID-0001,30-P-0004B,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,
+PI-0113A,0113A,P,I,"Pressure, line 3""-FLL-00913-A12NR-E",Pressure indicator,30-DD-01-PR-PID-0001,"3""-FLL-00913-A12NR-E",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,
+PI-0113B,0113B,P,I,"Pressure, line 3""-FLL-00915-A12NR-E",Pressure indicator,30-DD-01-PR-PID-0001,"3""-FLL-00915-A12NR-E",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,
+30-P-0004A,,,,"Motor, Flare pumps 30-P-0004A/B",Motor (MCC interface),30-DD-01-PR-PID-0001,30-P-0004A,Field,,,,,,,,,,,BPCS,,,,,IFD,B,RUN:DI; FLT:DI; START:DO; STOP:DO; TRIP:DO@SIS,,1oo1,,,,,tripped by I-0104
+30-P-0004B,,,,"Motor, Flare pumps 30-P-0004A/B (30-P-0004B)",Motor (MCC interface),30-DD-01-PR-PID-0001,30-P-0004B,Field,,,,,,,,,,,BPCS,,,,,IFD,B,RUN:DI; FLT:DI; START:DO; STOP:DO; TRIP:DO@SIS,,1oo1,,,,,tripped by I-0104

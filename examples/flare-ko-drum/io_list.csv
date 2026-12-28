@@ -1,0 +1,18 @@
+﻿io_tag,instrument_tag,loop_number,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
+LT-0110,LT-0110,0110,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
+PT-0110,PT-0110,0110,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
+SDV-0110,SDV-0110,0110,DO,24 VDC,Output,SIS,TBD,FC,,,,,,,,,SIS: I-0104
+SDV-0110-ZSO,SDV-0110,0110,DI,"24 VDC, dry contact",Input,SIS,TBD,,,,,,,,,,
+SDV-0110-ZSC,SDV-0110,0110,DI,"24 VDC, dry contact",Input,SIS,TBD,,,,,,,,,,
+TT-0110,TT-0110,0110,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
+LT-0111,LT-0111,0111,AI,4-20 mA HART,Input,SIS,TBD,,,,,,,,,,SIS: LSLL-0111
+30-P-0004A-RUN,30-P-0004A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
+30-P-0004A-FLT,30-P-0004A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
+30-P-0004A-START,30-P-0004A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
+30-P-0004A-STOP,30-P-0004A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
+30-P-0004A-TRIP,30-P-0004A,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,,,,,,tripped by I-0104
+30-P-0004B-RUN,30-P-0004B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
+30-P-0004B-FLT,30-P-0004B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
+30-P-0004B-START,30-P-0004B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
+30-P-0004B-STOP,30-P-0004B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
+30-P-0004B-TRIP,30-P-0004B,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,,,,,,tripped by I-0104

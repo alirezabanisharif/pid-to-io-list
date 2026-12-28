@@ -1,0 +1,60 @@
+# P&ID to Instrument Index and I/O List
+
+Turns the JSON of a P&ID into an Instrument Index, an I/O List, I/O counts and a check report. A tag drawn on the P&ID is never typed again.
+
+It reads `<name>_model.json` from [claude-pid-generator](https://github.com/alirezabanisharif/claude-pid-generator), or `graph.json` from its P&ID reader when all you have is a PDF. The accepted formats are `pid-model/1` and `pid-graph/1`.
+
+```
+pip install openpyxl          # only for the Excel files; CSV works without it
+
+python3 pid_to_io.py sheet1_model.json sheet2_model.json --out out/
+```
+
+| Output | Content |
+|---|---|
+| `instrument_index.xlsx` / `.csv` | One row per instrument: the master record |
+| `io_list.xlsx` / `.csv` | One row per signal, with the I/O summary on the second sheet |
+| `io_summary.csv` | Counts by system, signal type and IS / non-IS, with spares |
+| `check_report.md` | Findings of checks C1 to C8, each with its clause |
+
+## Working with it
+
+1. Run it on the P&ID set. The first report is full of open items: that is the list of what the index still needs.
+2. Fill in `instrument_index.xlsx`. Header colours: blue follows the P&ID, green is a draft you can change, yellow is yours to fill.
+3. Run it again with the edited index, after a P&ID revision or just to refresh the lists:
+
+```
+python3 pid_to_io.py sheet1_rev_c.json sheet2_model.json --index out/instrument_index.xlsx --out out/
+```
+
+What the P&ID says is refreshed, what you filled in is kept, and every difference is noted in the report. Never edit the I/O List: change the index and run again.
+
+Edit the Excel file rather than the CSV: Excel drops the leading zero of a loop number like 0110 when it opens a CSV.
+
+## Signals
+
+The default mapping (`config/default.json`) gives a transmitter one AI, a control valve one AO, a field switch one DI, an on/off valve one DO and two DI, and a motor its MCC signals. Change it for a project with `--config project.json`, or for one device in the `io_signals` column:
+
+```
+AI                      one signal, tagged as the instrument
+DO; ZSO:DI; ZSC:DI      XV-201, XV-201-ZSO, XV-201-ZSC
+TRIP:DO@SIS             this signal belongs to the SIS
+none                    no I/O
+```
+
+An LSLL drawn as a DCS or SIS bubble is a software limit on a transmitter, so it gets no DI.
+
+## What it does not do
+
+- It never computes, suggests or fills a SIL. The value comes from the HAZOP/LOPA team; the tool only reports that it is missing.
+- It does not classify hazardous areas or assign I/O to cabinets.
+- The BPCS / SIS split is read from the bubbles on the P&ID, so it is as good as the drawing.
+- The output is preliminary and needs the review of the responsible I&C engineer.
+
+The columns, the mapping and the basis of each check are in [DATA_MODEL.md](DATA_MODEL.md). Rules are written in our own words with a clause reference; no standard text is in this repository.
+
+## Examples and tests
+
+`sh build_examples.sh` rebuilds `examples/`: a two-sheet distillation column, a flare knock-out drum, a sheet with planted faults, and that same sheet read back from its PDF. `python3 tests/test_pid_to_io.py` runs the tests.
+
+MIT License.
