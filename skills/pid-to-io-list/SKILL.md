@@ -1,6 +1,6 @@
 ---
 name: pid-to-io-list
-description: Make an Instrument Index, an I/O List, I/O counts and a check report from a P&ID. Reads the _model.json of the pid-generator skill or the graph.json of its P&ID reader, and carries an edited index forward after a P&ID revision. Fills the index from uploaded instrument data sheets and reports where they disagree with the P&ID. Assigns the signals to PLC or DCS cards, racks and cabinets, with spares, and sizes the cabinets. Writes the cause and effect matrix of the interlocks. Use when the user asks for an instrument index, instrument list, I/O list, IO count, signal list, I/O assignment, card or channel allocation, cabinet layout or sizing, cause and effect matrix, C&E, interlock or trip matrix, or to check or update one against a P&ID. Not for loop diagrams, cable schedules or SIL determination.
+description: Make an Instrument Index, an I/O List, I/O counts and a check report from a P&ID. Reads the _model.json of the pid-generator skill or the graph.json of its P&ID reader, and carries an edited index forward after a P&ID revision. Fills the index from uploaded instrument data sheets and reports where they disagree with the P&ID. Assigns the signals to PLC or DCS cards, racks and cabinets, with spares, and sizes the cabinets. Writes the cause and effect matrix of the interlocks and draws instrument loop diagrams. Use when the user asks for an instrument index, instrument list, I/O list, IO count, signal list, I/O assignment, card or channel allocation, cabinet layout or sizing, cause and effect matrix, C&E, interlock or trip matrix, loop diagram, loop sheet, or to check or update one against a P&ID. Not for cable schedules or SIL determination.
 ---
 
 # P&ID to Instrument Index and I/O List
@@ -62,6 +62,14 @@ Only when the user asks for it. Read `CAUSE_EFFECT.md`, then run with `--cause-e
 - Report first: C18 errors (a trip that is no longer drawn), C15, then open actions.
 - Say that the matrix is a draft and that the IEC 62881 text was not consulted.
 
+## Loop diagrams
+
+Only when the user asks for them. Read `LOOP_DIAGRAMS.md`, then run with `--loops` and `--assign`; pass the user's last `io_assignment.xlsx` with `--assignment` and the edited `loop_data.xlsx` after `--loops` when there are any.
+
+- Look at a few pages of `loop_diagrams.pdf` before delivering it.
+- Never fill in a terminal, junction box, cable, pair or isolator the user did not give. Orange boxes are normal on a first issue.
+- Deliver the PDF and `loop_data.xlsx`, and say that the wiring goes into the Excel file. Report C21 errors first.
+
 ## Document data (cover and title block)
 
 The Excel files are laid out as engineering documents. Client, project, unit, document numbers, revisions and an optional logo come from the `document` block of a `--config` file (see `examples/input/project-ethanol.json`). Ask once for them if the user wants an issued document; leave them blank otherwise, never invent a document number or a signature. Values typed on the Cover sheet of an edited index are read back.
@@ -84,6 +92,7 @@ The Excel files are laid out as engineering documents. Client, project, unit, do
 - `scripts/epc_workbook.py`: the Excel layout
 - `scripts/io_assignment.py`, `scripts/config/hardware-generic.json`, `IO_ASSIGNMENT.md`: I/O assignment and cabinet sizing
 - `scripts/cause_effect.py`, `CAUSE_EFFECT.md`: cause and effect matrix
+- `scripts/loop_diagram.py`, `scripts/vector.py`, `LOOP_DIAGRAMS.md`: loop diagrams (SVG and PDF without extra libraries)
 - `scripts/datasheets.py`, `DATASHEETS.md`: filling the index from data sheets
 - `templates/`: empty index and I/O List with one example row
 - `examples/`: worked examples; `sh build_examples.sh` rebuilds them

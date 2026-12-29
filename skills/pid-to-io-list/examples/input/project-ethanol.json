@@ -10,6 +10,7 @@
     "io_list_number": "10-DD-01-IN-IOL-0001",
     "assignment_number": "10-DD-01-IN-IOA-0001",
     "cause_effect_number": "10-DD-01-IN-CEM-0001",
+    "loop_diagram_number": "10-DD-01-IN-ILD-{loop}",
     "revisions": [
       {
         "rev": "A",

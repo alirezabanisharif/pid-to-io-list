@@ -393,7 +393,7 @@ def summary_sheet(wb, doc, number, summary, pct):
     page(ws, doc, number)
 
 
-def write(res, index_path, io_path, pid_owned, drafted, checks, assignment_path=None, ce_path=None):
+def write(res, index_path, io_path, pid_owned, drafted, checks, assignment_path=None, ce_path=None, loop_path=None):
     doc = res["cfg"]["document"]
     ino, iono = doc["index_number"], doc["io_list_number"]
     owner = dict({k: PID for k in list(pid_owned) + ["tag"]}, **{k: DRAFT for k in drafted})
@@ -422,3 +422,6 @@ def write(res, index_path, io_path, pid_owned, drafted, checks, assignment_path=
     if res.get("cause_effect") and ce_path:
         import cause_effect
         cause_effect.write_xlsx(res, ce_path, drawings)
+    if res.get("loops") and loop_path:
+        import loop_diagram
+        loop_diagram.write_xlsx(res, loop_path, drawings)

@@ -27,9 +27,17 @@ CHECKS = {
     "C18": ("The matrix and the P&ID hold the same relations", "Project")}
 
 
+LETTERS = {"trip": ["I", "IS"], "other": ["UC", "US", "UY"]}
+
+
+def set_logic(letters):
+    """Function letters of logic bubbles in this project (project file, logic_letters)."""
+    LETTERS.update({k: list(v) for k, v in letters.items()})
+
+
 def is_logic(func):
     """Interlock bubble: I, or a user-defined logic function drawn as such (IS, UY...)."""
-    return func in ("I", "IS", "UC", "US", "UY")
+    return func in LETTERS["trip"] or func in LETTERS["other"]
 
 
 def limit_of(func):
@@ -79,6 +87,9 @@ def draft(S, index, io):
     for i in D:
         if not soft(i):
             continue
+        if len(D[i]["func"]) == 1 and D[i]["loc"] != "DCS" and inn[i] and out[i] and not is_logic(D[i]["func"]):
+            F.append(("C15", "Warning", D[i]["tag"], f"'{D[i]['func']}' looks like a logic bubble: if it is one, "
+                      "add the letter to logic_letters in the project file"))
         logic, tag = is_logic(D[i]["func"]), D[i]["tag"]
         hit = effects(i)
         if not logic:                                    # a function that switches a machine or valve itself
@@ -100,7 +111,7 @@ def draft(S, index, io):
             ss = sorted(D[j]["tag"] for j in sensors(c)) if not (c != i and is_logic(D[c]["func"])) else []
             own = limit_of(D[c]["func"])
             # a trip is an interlock bubble or a switch function; other logic may start as well as stop
-            trip = D[i]["func"] in ("I", "IS") or bool(own)
+            trip = D[i]["func"] in LETTERS["trip"] or bool(own)
             drawn = re.findall(r"\b(HH|H|LL|L)\b", D[c]["alarms"]) if not own and not (
                 c != i and is_logic(D[c]["func"])) else []
             trip = trip and len(set(drawn)) < 2          # several limits drawn: which one trips is open
@@ -146,6 +157,8 @@ def enrich(rows, index, io):
         if e in R and R[e]["fail_or_normal_state"]:
             r["fail_position"] = R[e]["fail_or_normal_state"]
         o = [s for s in sig[e] if s["direction"] == "Output" and s["system"] == r["system"]]
+        if not o and (m := re.match(r"through ([^;]+)", str(r["remarks"] or ""))):     # solenoid with its own tag
+            o = [s for t in m.group(1).split(",") for s in sig[t.strip()] if s["direction"] == "Output"]
         trip = [s for s in o if s["io_tag"].endswith("-TRIP")]
         want = {"ON": "-START", "OFF": "-STOP"}.get(str(r["action"]).upper(), "?")
         o = trip or [s for s in o if s["io_tag"].endswith(want)] or o
@@ -225,7 +238,7 @@ def build(S, index, io, old_path=None, drawn=True):
         if r["effect"] not in logics and not r["output_signal"]:
             say("C15", "Error", n, f"{r['effect']} has no output signal in the {r['system']}: check io_signals")
         if r["cause"] not in logics or r["cause"] == r["logic"]:
-            if not r["sensor"]:
+            if not r["sensor"] and not re.match(r"(\d+-)?H", r["cause"]):     # a hand switch is its own cause
                 say("C15", "Error", n, "no measurement found behind this cause")
             elif not r["limit"]:
                 say("C15", "Warning", n, "the P&ID does not say at which limit: "

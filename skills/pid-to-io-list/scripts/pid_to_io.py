@@ -26,7 +26,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 INDEX_COLS = [
@@ -86,6 +86,8 @@ def letters(func):
     """Measured variable (with its modifier) and succeeding letters."""
     if not func or func in MNEMONIC or func == "I":
         return "", func or ""
+    if func.startswith("SZ"):                           # S = safety modifier in front of a position
+        return "Z", func[2:]
     if len(func) > 2 and func[1] in "DFQJK":
         return func[:2], func[2:]
     if func.startswith(("PSV", "TSV", "PSE")):           # S = safety modifier
@@ -95,7 +97,7 @@ def letters(func):
 
 def role(func, kind, loc):
     """What the device is, for the default signal mapping."""
-    if kind in ("control_valve", "onoff_valve", "relief", "regulator", "motor"):
+    if kind in ("control_valve", "onoff_valve", "relief", "regulator", "motor", "solenoid"):
         return kind
     if loc in SOFTWARE:
         return "software"
@@ -204,7 +206,7 @@ def read_graph(g, S, src):
     status = {"issued for design": "IFD", "issued for construction": "IFC",
               "issued for review": "IFR"}
     kinds = {"control_valve": "control_valve", "on_off_valve": "onoff_valve",
-             "motor_operated_valve": "onoff_valve", "solenoid_valve": "onoff_valve",
+             "motor_operated_valve": "onoff_valve", "solenoid_valve": "solenoid",
              "relief_valve": "relief", "rupture_disc": "relief", "regulator": "regulator"}
     locs = {"field": "Field", "dcs": "DCS", "plc": "PLC", "sis": "SIS", "local": "Local panel",
             "behind": "Main panel (behind)", "panel": "Main panel"}
@@ -297,7 +299,7 @@ def build_index(S, cfg):
     D, group, out, inn = connect(S)
 
     soft = lambda i: D[i]["loc"] in SOFTWARE
-    final = lambda i: D[i]["kind"] in ("control_valve", "onoff_valve", "motor")
+    final = lambda i: D[i]["kind"] in ("control_valve", "onoff_valve", "solenoid", "motor")
 
     def shared(i, nxt):
         """First shared functions reached from i through field devices."""
@@ -330,6 +332,8 @@ def build_index(S, cfg):
     tags = lambda s: ", ".join(sorted(D[j]["tag"] for j in s))
     rows = []
     for i, d in D.items():
+        if soft(i) and any(not soft(j) and D[j]["tag"] == d["tag"] for j in inn[i]):
+            continue                                    # the function a field device reports to under its own tag
         r = dict.fromkeys(INDEX_COLS, "")
         mv, fn = letters(d["func"])
         ro = role(d["func"], d["kind"], d["loc"])
@@ -357,6 +361,18 @@ def build_index(S, cfg):
                 rem.append(f"SIS: {tags(sis)}; BPCS: {tags(j for j in bpcs if controls(j))}")
             elif sis:
                 rem.append(f"SIS: {tags(sis)}")
+            if ro == "onoff_valve" and sigs:            # solenoid and position switches with tags of their own
+                parts = [p.strip() for p in sigs.split(";") if p.strip()]
+                sol = {j for j in inn[i] if D[j]["kind"] == "solenoid"}
+                zs = {j for j in D if D[j]["on"] == d["tag"] and D[j]["kind"] == "instrument"
+                      and not soft(j) and re.search("ZS", D[j]["func"])}
+                if sol:
+                    parts = [p for p in parts if not p.split(":")[-1].strip().startswith("DO")]
+                    rem.append(f"solenoid {tags(sol)}")
+                if zs:
+                    parts = [p for p in parts if not p.split(":")[-1].strip().startswith("DI")]
+                    rem.append(f"position switches {tags(zs)}")
+                sigs = "; ".join(parts)
             if ro == "element" and near:
                 sigs = cfg["signals"]["transmitter"]
                 rem.append("sensor wired direct: confirm RTD/TC input type")
@@ -375,11 +391,11 @@ def build_index(S, cfg):
                      "motor": "Motor (MCC interface)", "software": f"{d['loc']} function",
                      "transmitter": f"{what} transmitter", "switch": f"{what} switch",
                      "indicator": f"{what} {'gauge glass' if fn == 'G' and mv == 'L' else 'indicator'}",
-                     "relay": "Relay / converter", "element": f"{what} element"}.get(ro, "")
+                     "relay": "Relay / converter", "solenoid": "Solenoid valve", "element": f"{what} element"}.get(ro, "")
         if ro == "software" and d["func"] == "I":
             kind_name = f"Interlock ({d['loc']} logic)"
         at = f"{d['at']} ({d['on']})" if d["at"] and d["at"] != d["on"] and d["on"] not in d["at"] \
-            else d["at"] or (f"line {d['on']}" if d["on"] and d["kind"] != "motor" else d["on"])
+            else d["at"] or (f"line {d['on']}" if d["on"] and d["kind"] != "motor" and not split_tag(d["on"])[1] else d["on"])
         head = {"control_valve": f"{what} control valve", "motor": "Motor",
                 "relief": f"{what} relief"}.get(ro, what or kind_name)
         r.update(tag=d["tag"], loop_number=d["loop"], measured_variable=mv, function=fn,
@@ -704,8 +720,9 @@ def load_config(path=None):
 
 
 def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignment=None,
-            cause_effect=False):
+            cause_effect=False, loops=False):
     """cause_effect: True for a matrix from the P&ID, or the path of the last issue to carry forward.
+    loops: True for loop diagrams, or the path of the edited loop data.
     hardware: settings of io_assignment.load_hardware(); with it the signals get their channels.
     assignment: register of the last issue, whose positions are kept."""
     cfg = copy.deepcopy(cfg or load_config())
@@ -714,6 +731,8 @@ def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignmen
         for k, v in read_cover(index_path).items():
             if not cfg["document"][k]:
                 cfg["document"][k] = v
+    import cause_effect as ce
+    ce.set_logic(cfg["logic_letters"])
     S = read_pid(pids)
     old = read_table(index_path) if index_path else []
     draft = build_index(S, cfg) if pids else []
@@ -725,7 +744,7 @@ def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignmen
     io, bad = build_io(index, cfg)
     summary = build_summary(io, cfg)
     res = {"index": index, "io": io, "summary": summary, "notes": S.notes, "cfg": cfg, "log": log,
-           "findings": run_checks(index, io, summary, bad, cfg, clashes), "assignment": None, "cause_effect": None, "checks": dict(CHECKS)}
+           "findings": run_checks(index, io, summary, bad, cfg, clashes), "assignment": None, "cause_effect": None, "loops": None, "checks": dict(CHECKS)}
     more = []
     if hardware:
         import io_assignment
@@ -733,13 +752,19 @@ def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignmen
         more += f
         res["checks"].update(io_assignment.CHECKS)
     if cause_effect:
-        import cause_effect as ce
         last = cause_effect if isinstance(cause_effect, str) else None
         if not pids and not last:
             raise SystemExit("the cause and effect matrix needs the P&ID JSON, or the last issue with --cause-effect")
         res["cause_effect"], f = ce.build(S, index, io, last, bool(pids))
         more += f
         res["checks"].update(ce.CHECKS)
+    if loops:
+        import loop_diagram as ld
+        if not pids:
+            raise SystemExit("loop diagrams need the P&ID JSON: it says how the functions of a loop are linked")
+        res["loops"], f = ld.build(S, index, io, loops if isinstance(loops, str) else None)
+        more += f
+        res["checks"].update(ld.CHECKS)
     if more:
         sev = {"Error": 0, "Warning": 1, "Info": 2}
         res["findings"] += [dict(zip(("check", "severity", "item", "finding"), f)) for f in more]
@@ -762,6 +787,9 @@ def save(res, out):
     if res["cause_effect"]:
         import cause_effect
         write_csv(p("cause_effect.csv"), cause_effect.COLS, res["cause_effect"]["relations"])
+    if res["loops"]:
+        import loop_diagram
+        loop_diagram.save(res, out, [])
     try:
         import openpyxl  # noqa: F401
     except ImportError:
@@ -769,7 +797,7 @@ def save(res, out):
         return
     import epc_workbook
     epc_workbook.write(res, p("instrument_index.xlsx"), p("io_list.xlsx"), PID_OWNED, DRAFTED, res["checks"],
-                       p("io_assignment.xlsx"), p("cause_effect.xlsx"))
+                       p("io_assignment.xlsx"), p("cause_effect.xlsx"), p("loop_data.xlsx"))
 
 
 def main(argv=None):
@@ -784,6 +812,8 @@ def main(argv=None):
     ap.add_argument("--assignment", help="I/O assignment of the last issue (.xlsx or .csv): its positions are kept")
     ap.add_argument("--cause-effect", nargs="?", const=True, default=False, metavar="LAST",
                     help="cause and effect matrix; give the edited last issue (.xlsx or .csv) to carry it forward")
+    ap.add_argument("--loops", nargs="?", const=True, default=False, metavar="LAST",
+                    help="loop diagrams (PDF, SVG); give the edited loop data (.xlsx or .csv) to draw and keep it")
     ap.add_argument("--out", default="out", help="output folder (default: out)")
     ap.add_argument("--strict", action="store_true", help="exit code 1 when a check gives an error")
     a = ap.parse_args(argv)
@@ -793,7 +823,7 @@ def main(argv=None):
     if a.assign or a.hardware or a.assignment:
         import io_assignment
         hw = io_assignment.load_hardware(a.hardware)
-    res = convert(a.pid, a.index, load_config(a.config), a.datasheets, hw, a.assignment, a.cause_effect)
+    res = convert(a.pid, a.index, load_config(a.config), a.datasheets, hw, a.assignment, a.cause_effect, a.loops)
     save(res, a.out)
     n = Counter(f["severity"] for f in res["findings"])
     print(f"{len(res['index'])} index rows, {len(res['io'])} I/O signals, "

@@ -1,7 +1,7 @@
 # Instrument Index and I/O List: data model (v1.2)
 
 Scope of v1: **P&ID (JSON) → Instrument Index → I/O List**, with Excel/CSV export and I/O counts by signal type and system.
-I/O assignment and cabinet sizing: `IO_ASSIGNMENT.md`. Cause and effect matrix: `CAUSE_EFFECT.md`. Later: loop diagrams and logic (v2), C&E and SIF list (v3).
+I/O assignment and cabinet sizing: `IO_ASSIGNMENT.md`. Cause and effect matrix: `CAUSE_EFFECT.md`. Loop diagrams: `LOOP_DIAGRAMS.md`. Later: cable schedule, C&E and SIF list (v3).
 
 Rules below are written in our own words with the clause they come from. Do not copy standard text or tables into this repo.
 
@@ -84,6 +84,8 @@ functions (DCS / PLC / SIS bubbles). A shared function has no wiring, so it gets
 | Switch (xS, xSH, xSL, xSHH, xSLL), **field or panel device** | 1 × DI |
 | The same letters in a DCS / PLC / SIS bubble | **No I/O**: a software limit on a transmitter that already has its AI |
 | On/off or shutdown valve (XV, xSV) | 1 × DO (solenoid) + 2 × DI (ZSO, ZSC) |
+| Solenoid valve with its own tag | 1 × DO; the valve it drives then gets no DO of its own |
+| Position switch with its own tag on a valve | 1 × DI; the valve then gets no ZSO / ZSC of its own |
 | Motor (pump, fan) via MCC | DI run status, DI fault, DO start, DO stop (per electrical interface spec), plus a separate SIS trip DO when an SIS function acts on the motor |
 | Indicator only (PI, TI gauges) | **No I/O**: local instrument |
 

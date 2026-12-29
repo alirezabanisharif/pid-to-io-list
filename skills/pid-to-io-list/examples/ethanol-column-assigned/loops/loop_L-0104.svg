@@ -1,0 +1,366 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Helvetica, Arial, sans-serif">
+<rect width="420" height="297" fill="#ffffff"/>
+<polygon points="10,10 410,10 410,287 10,287" fill="none" stroke="#000000" stroke-width="0.6"/>
+<polygon points="10,10 410,10 410,23 10,23" fill="#E8ECF1" stroke="#000000" stroke-width="0.25"/>
+<polyline points="10,16.5 410,16.5" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="85" y="14.35" font-size="3" text-anchor="middle" fill="#1F3A5F" font-weight="bold">FIELD</text>
+<text x="285" y="14.35" font-size="3" text-anchor="middle" fill="#1F3A5F" font-weight="bold">CONTROL ROOM</text>
+<text x="64" y="20.81" font-size="2.6" text-anchor="middle" fill="#1F3A5F" font-weight="bold">PROCESS AREA</text>
+<text x="139" y="20.81" font-size="2.6" text-anchor="middle" fill="#1F3A5F" font-weight="bold">JUNCTION BOX</text>
+<polyline points="118,16.5 118,224" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="211" y="20.81" font-size="2.6" text-anchor="middle" fill="#1F3A5F" font-weight="bold">MARSHALLING CABINET</text>
+<polyline points="160,10 160,224" fill="none" stroke="#000000" stroke-width="0.4"/>
+<text x="292" y="20.81" font-size="2.6" text-anchor="middle" fill="#1F3A5F" font-weight="bold">SYSTEM CABINET</text>
+<polyline points="262,16.5 262,224" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="366" y="20.81" font-size="2.6" text-anchor="middle" fill="#1F3A5F" font-weight="bold">CONTROL FUNCTIONS</text>
+<polyline points="322,16.5 322,224" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polyline points="23,90 30,90 30,108 23,108" fill="none" stroke="#000000" stroke-width="0.7"/>
+<text x="12" y="86.77" font-size="2.2" text-anchor="start" fill="#666666">C-101</text>
+<polyline points="30,99 40,99" fill="none" stroke="#000000" stroke-width="0.25"/>
+<circle cx="47" cy="99" r="7" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="47" y="97.67" font-size="2.8" text-anchor="middle" fill="#000000" font-weight="bold">LT</text>
+<text x="47" y="102.4" font-size="2.52" text-anchor="middle" fill="#000000">0104</text>
+<text x="42" y="111.27" font-size="2.2" text-anchor="start" fill="#000000">Supply Loop powered</text>
+<polygon points="54,94 60,94 60,99 54,99" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="57" y="97.31" font-size="2.3" text-anchor="middle" fill="#000000">+</text>
+<polygon points="54,99 60,99 60,104 54,104" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="57" y="102.31" font-size="2.3" text-anchor="middle" fill="#000000">-</text>
+<polyline points="60,96.5 130,96.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polyline points="60,101.5 130,101.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polygon points="72.3,99 72.26,100.19 72.13,101.3 71.92,102.25 71.65,102.98 71.34,103.44 71,103.6 70.66,103.44 70.35,102.98 70.08,102.25 69.87,101.3 69.74,100.19 69.7,99 69.74,97.81 69.87,96.7 70.08,95.75 70.35,95.02 70.66,94.56 71,94.4 71.34,94.56 71.65,95.02 71.92,95.75 72.13,96.7 72.26,97.81" fill="none" stroke="#000000" stroke-width="0.2"/>
+<polygon points="125.3,99 125.26,100.19 125.13,101.3 124.92,102.25 124.65,102.98 124.34,103.44 124,103.6 123.66,103.44 123.35,102.98 123.08,102.25 122.87,101.3 122.74,100.19 122.7,99 122.74,97.81 122.87,96.7 123.08,95.75 123.35,95.02 123.66,94.56 124,94.4 124.34,94.56 124.65,95.02 124.92,95.75 125.13,96.7 125.26,97.81" fill="none" stroke="#000000" stroke-width="0.2"/>
+<polyline points="124,103.6 124,106.5 130,106.5" fill="none" stroke="#666666" stroke-width="0.25" stroke-dasharray="0.5 0.9"/>
+<text x="61" y="95.6" font-size="2" text-anchor="start" fill="#000000">WH</text>
+<text x="61" y="104" font-size="2" text-anchor="start" fill="#000000">BK</text>
+<text x="96" y="95.9" font-size="2" text-anchor="middle" fill="#666666">LT-0104-1</text>
+<text x="96" y="103.8" font-size="2" text-anchor="middle" fill="#666666">LT-0104-2</text>
+<text x="96" y="88.84" font-size="2.4" text-anchor="middle" fill="#000000">W-LT-0104</text>
+<text x="96" y="92.1" font-size="2" text-anchor="middle" fill="#666666">1 pair, screened</text>
+<text x="134" y="91.84" font-size="2.4" text-anchor="middle" fill="#000000">JB-101</text>
+<polygon points="130,94 138,94 138,99 130,99" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="134" y="97.31" font-size="2.3" text-anchor="middle" fill="#000000">11</text>
+<polygon points="130,99 138,99 138,104 130,104" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="134" y="102.31" font-size="2.3" text-anchor="middle" fill="#000000">12</text>
+<polygon points="130,104 138,104 138,109 130,109" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="134" y="107.31" font-size="2.3" text-anchor="middle" fill="#000000">S6</text>
+<polyline points="138,96.5 180,96.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polyline points="138,101.5 180,101.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polygon points="150.3,99 150.26,100.19 150.13,101.3 149.92,102.25 149.65,102.98 149.34,103.44 149,103.6 148.66,103.44 148.35,102.98 148.08,102.25 147.87,101.3 147.74,100.19 147.7,99 147.74,97.81 147.87,96.7 148.08,95.75 148.35,95.02 148.66,94.56 149,94.4 149.34,94.56 149.65,95.02 149.92,95.75 150.13,96.7 150.26,97.81" fill="none" stroke="#000000" stroke-width="0.2"/>
+<polygon points="175.3,99 175.26,100.19 175.13,101.3 174.92,102.25 174.65,102.98 174.34,103.44 174,103.6 173.66,103.44 173.35,102.98 173.08,102.25 172.87,101.3 172.74,100.19 172.7,99 172.74,97.81 172.87,96.7 173.08,95.75 173.35,95.02 173.66,94.56 174,94.4 174.34,94.56 174.65,95.02 174.92,95.75 175.13,96.7 175.26,97.81" fill="none" stroke="#000000" stroke-width="0.2"/>
+<polyline points="149,103.6 149,106.5 138,106.5" fill="none" stroke="#666666" stroke-width="0.25" stroke-dasharray="0.5 0.9"/>
+<polyline points="174,103.6 174,106.5 180,106.5" fill="none" stroke="#666666" stroke-width="0.25" stroke-dasharray="0.5 0.9"/>
+<text x="139" y="95.6" font-size="2" text-anchor="start" fill="#000000">WH</text>
+<text x="139" y="104" font-size="2" text-anchor="start" fill="#000000">BK</text>
+<text x="150.3" y="88.84" font-size="2.4" text-anchor="middle" fill="#000000">MC-101</text>
+<text x="150.3" y="92.1" font-size="2" text-anchor="middle" fill="#666666">16 pair, screened</text>
+<text x="152" y="99.7" font-size="2" text-anchor="start" fill="#000000">Pr 6</text>
+<text x="184" y="91.84" font-size="2.4" text-anchor="middle" fill="#000000">TS-101</text>
+<polygon points="180,94 188,94 188,99 180,99" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="184" y="97.31" font-size="2.3" text-anchor="middle" fill="#000000">11</text>
+<polygon points="180,99 188,99 188,104 180,104" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="184" y="102.31" font-size="2.3" text-anchor="middle" fill="#000000">12</text>
+<polygon points="180,104 188,104 188,109 180,109" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="184" y="107.31" font-size="2.3" text-anchor="middle" fill="#000000">S6</text>
+<polyline points="184,109 184,111" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polyline points="181.8,111 186.2,111" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polyline points="182.5,111.7 185.5,111.7" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polyline points="183.2,112.4 184.8,112.4" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polyline points="188,96.5 202,96.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polyline points="188,101.5 202,101.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polygon points="202,93 230,93 230,105 202,105" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<polygon points="202,94 208,94 208,99 202,99" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="205" y="97.31" font-size="2.3" text-anchor="middle" fill="#000000">1</text>
+<polygon points="202,99 208,99 208,104 202,104" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="205" y="102.31" font-size="2.3" text-anchor="middle" fill="#000000">2</text>
+<polygon points="224,94 230,94 230,99 224,99" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="227" y="97.31" font-size="2.3" text-anchor="middle" fill="#000000">7</text>
+<polygon points="224,99 230,99 230,104 224,104" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="227" y="102.31" font-size="2.3" text-anchor="middle" fill="#000000">8</text>
+<polyline points="208,105 224,93" fill="none" stroke="#000000" stroke-width="0.15"/>
+<text x="209" y="96.1" font-size="2" text-anchor="start" fill="#666666">Ex i</text>
+<text x="223" y="103.3" font-size="2" text-anchor="end" fill="#666666">safe</text>
+<text x="216" y="91.17" font-size="2.2" text-anchor="middle" fill="#000000">Isolator ISO-LT-0104</text>
+<polyline points="216,105 216,107.6" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="216" y="110.33" font-size="2.1" text-anchor="middle" fill="#000000">Supply 24 VDC, rail A</text>
+<text x="216" y="113.53" font-size="2.1" text-anchor="middle" fill="#000000">Fuse F06</text>
+<polyline points="230,96.5 276,96.5" fill="none" stroke="#000000" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polyline points="230,101.5 276,101.5" fill="none" stroke="#000000" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polygon points="240.3,99 240.26,100.19 240.13,101.3 239.92,102.25 239.65,102.98 239.34,103.44 239,103.6 238.66,103.44 238.35,102.98 238.08,102.25 237.87,101.3 237.74,100.19 237.7,99 237.74,97.81 237.87,96.7 238.08,95.75 238.35,95.02 238.66,94.56 239,94.4 239.34,94.56 239.65,95.02 239.92,95.75 240.13,96.7 240.26,97.81" fill="none" stroke="#000000" stroke-width="0.2"/>
+<text x="247" y="94.73" font-size="2.1" text-anchor="middle" fill="#000000">SC-101</text>
+<polygon points="276,91 312,91 312,107 276,107" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<polygon points="276,94 282,94 282,99 276,99" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="279" y="97.31" font-size="2.3" text-anchor="middle" fill="#000000">7</text>
+<polygon points="276,99 282,99 282,104 276,104" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="279" y="102.31" font-size="2.3" text-anchor="middle" fill="#000000">8</text>
+<text x="294" y="89.24" font-size="2.4" text-anchor="middle" fill="#000000" font-weight="bold">BPCS-CAB-01</text>
+<text x="297" y="94.94" font-size="2.7" text-anchor="middle" fill="#000000" font-weight="bold">AI   BPCS</text>
+<text x="297" y="98.81" font-size="2.3" text-anchor="middle" fill="#000000">R01   slot 1</text>
+<text x="297" y="102.41" font-size="2.3" text-anchor="middle" fill="#000000">channel 4</text>
+<text x="294" y="110.1" font-size="2" text-anchor="middle" fill="#666666">4-20 mA HART</text>
+<polyline points="30,134 30,156" fill="none" stroke="#000000" stroke-width="0.7"/>
+<text x="12" y="132.77" font-size="2.2" text-anchor="start" fill="#666666">3"-P-10114-A1-N</text>
+<polygon points="27.8,141.5 32.2,141.5 27.8,148.5 32.2,148.5" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="32.2" y="152.28" font-size="2.5" text-anchor="start" fill="#000000" font-weight="bold">FO</text>
+<circle cx="17.5" cy="142" r="5.5" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="17.5" y="140.96" font-size="2.2" text-anchor="middle" fill="#000000" font-weight="bold">LV</text>
+<text x="17.5" y="144.67" font-size="1.98" text-anchor="middle" fill="#000000">0104</text>
+<polyline points="23,142.8 28.5,145" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polyline points="30,145 33.5,145" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polygon points="33.5,141.8 34.43,141.96 35.26,142.41 35.93,143.12 36.35,144.01 36.5,145 36.35,145.99 35.93,146.88 35.26,147.59 34.43,148.04 33.5,148.2" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<polyline points="36.5,145 42,145" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polyline points="38,146.2 39,143.8" fill="none" stroke="#000000" stroke-width="0.2"/>
+<polyline points="39,146.2 40,143.8" fill="none" stroke="#000000" stroke-width="0.2"/>
+<polygon points="42,140 54,140 54,150 42,150" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="48" y="145.81" font-size="2.3" text-anchor="middle" fill="#000000" font-weight="bold">POS</text>
+<polygon points="46,150 50,150 50,153.6 46,153.6" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="48" y="152.54" font-size="2.1" text-anchor="middle" fill="#000000">S</text>
+<polyline points="48,153.6 48,156.5 52,156.5" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="53" y="157.27" font-size="2.2" text-anchor="start" fill="#000000">Air IA 6 bar(g)</text>
+<polygon points="54,140 60,140 60,145 54,145" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="57" y="143.31" font-size="2.3" text-anchor="middle" fill="#000000">+</text>
+<polygon points="54,145 60,145 60,150 54,150" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="57" y="148.31" font-size="2.3" text-anchor="middle" fill="#000000">-</text>
+<polyline points="60,142.5 130,142.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polyline points="60,147.5 130,147.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polygon points="72.3,145 72.26,146.19 72.13,147.3 71.92,148.25 71.65,148.98 71.34,149.44 71,149.6 70.66,149.44 70.35,148.98 70.08,148.25 69.87,147.3 69.74,146.19 69.7,145 69.74,143.81 69.87,142.7 70.08,141.75 70.35,141.02 70.66,140.56 71,140.4 71.34,140.56 71.65,141.02 71.92,141.75 72.13,142.7 72.26,143.81" fill="none" stroke="#000000" stroke-width="0.2"/>
+<polygon points="125.3,145 125.26,146.19 125.13,147.3 124.92,148.25 124.65,148.98 124.34,149.44 124,149.6 123.66,149.44 123.35,148.98 123.08,148.25 122.87,147.3 122.74,146.19 122.7,145 122.74,143.81 122.87,142.7 123.08,141.75 123.35,141.02 123.66,140.56 124,140.4 124.34,140.56 124.65,141.02 124.92,141.75 125.13,142.7 125.26,143.81" fill="none" stroke="#000000" stroke-width="0.2"/>
+<polyline points="124,149.6 124,152.5 130,152.5" fill="none" stroke="#666666" stroke-width="0.25" stroke-dasharray="0.5 0.9"/>
+<text x="61" y="141.6" font-size="2" text-anchor="start" fill="#000000">WH</text>
+<text x="61" y="150" font-size="2" text-anchor="start" fill="#000000">BK</text>
+<text x="96" y="141.9" font-size="2" text-anchor="middle" fill="#666666">LV-0104-1</text>
+<text x="96" y="149.8" font-size="2" text-anchor="middle" fill="#666666">LV-0104-2</text>
+<text x="96" y="134.84" font-size="2.4" text-anchor="middle" fill="#000000">W-LV-0104</text>
+<text x="96" y="138.1" font-size="2" text-anchor="middle" fill="#666666">1 pair, screened</text>
+<text x="134" y="137.84" font-size="2.4" text-anchor="middle" fill="#000000">JB-101</text>
+<polygon points="130,140 138,140 138,145 130,145" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="134" y="143.31" font-size="2.3" text-anchor="middle" fill="#000000">13</text>
+<polygon points="130,145 138,145 138,150 130,150" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="134" y="148.31" font-size="2.3" text-anchor="middle" fill="#000000">14</text>
+<polygon points="130,150 138,150 138,155 130,155" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="134" y="153.31" font-size="2.3" text-anchor="middle" fill="#000000">S7</text>
+<polyline points="138,142.5 180,142.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polyline points="138,147.5 180,147.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polygon points="150.3,145 150.26,146.19 150.13,147.3 149.92,148.25 149.65,148.98 149.34,149.44 149,149.6 148.66,149.44 148.35,148.98 148.08,148.25 147.87,147.3 147.74,146.19 147.7,145 147.74,143.81 147.87,142.7 148.08,141.75 148.35,141.02 148.66,140.56 149,140.4 149.34,140.56 149.65,141.02 149.92,141.75 150.13,142.7 150.26,143.81" fill="none" stroke="#000000" stroke-width="0.2"/>
+<polygon points="175.3,145 175.26,146.19 175.13,147.3 174.92,148.25 174.65,148.98 174.34,149.44 174,149.6 173.66,149.44 173.35,148.98 173.08,148.25 172.87,147.3 172.74,146.19 172.7,145 172.74,143.81 172.87,142.7 173.08,141.75 173.35,141.02 173.66,140.56 174,140.4 174.34,140.56 174.65,141.02 174.92,141.75 175.13,142.7 175.26,143.81" fill="none" stroke="#000000" stroke-width="0.2"/>
+<polyline points="149,149.6 149,152.5 138,152.5" fill="none" stroke="#666666" stroke-width="0.25" stroke-dasharray="0.5 0.9"/>
+<polyline points="174,149.6 174,152.5 180,152.5" fill="none" stroke="#666666" stroke-width="0.25" stroke-dasharray="0.5 0.9"/>
+<text x="139" y="141.6" font-size="2" text-anchor="start" fill="#000000">WH</text>
+<text x="139" y="150" font-size="2" text-anchor="start" fill="#000000">BK</text>
+<text x="150.3" y="134.84" font-size="2.4" text-anchor="middle" fill="#000000">MC-101</text>
+<text x="150.3" y="138.1" font-size="2" text-anchor="middle" fill="#666666">16 pair, screened</text>
+<text x="152" y="145.7" font-size="2" text-anchor="start" fill="#000000">Pr 7</text>
+<text x="184" y="137.84" font-size="2.4" text-anchor="middle" fill="#000000">TS-101</text>
+<polygon points="180,140 188,140 188,145 180,145" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="184" y="143.31" font-size="2.3" text-anchor="middle" fill="#000000">13</text>
+<polygon points="180,145 188,145 188,150 180,150" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="184" y="148.31" font-size="2.3" text-anchor="middle" fill="#000000">14</text>
+<polygon points="180,150 188,150 188,155 180,155" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="184" y="153.31" font-size="2.3" text-anchor="middle" fill="#000000">S7</text>
+<polyline points="184,155 184,157" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polyline points="181.8,157 186.2,157" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polyline points="182.5,157.7 185.5,157.7" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polyline points="183.2,158.4 184.8,158.4" fill="none" stroke="#000000" stroke-width="0.25"/>
+<polyline points="188,142.5 202,142.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polyline points="188,147.5 202,147.5" fill="none" stroke="#1F6FB5" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polygon points="202,139 230,139 230,151 202,151" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<polygon points="202,140 208,140 208,145 202,145" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="205" y="143.31" font-size="2.3" text-anchor="middle" fill="#000000">1</text>
+<polygon points="202,145 208,145 208,150 202,150" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="205" y="148.31" font-size="2.3" text-anchor="middle" fill="#000000">2</text>
+<polygon points="224,140 230,140 230,145 224,145" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="227" y="143.31" font-size="2.3" text-anchor="middle" fill="#000000">7</text>
+<polygon points="224,145 230,145 230,150 224,150" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="227" y="148.31" font-size="2.3" text-anchor="middle" fill="#000000">8</text>
+<polyline points="208,151 224,139" fill="none" stroke="#000000" stroke-width="0.15"/>
+<text x="209" y="142.1" font-size="2" text-anchor="start" fill="#666666">Ex i</text>
+<text x="223" y="149.3" font-size="2" text-anchor="end" fill="#666666">safe</text>
+<text x="216" y="137.17" font-size="2.2" text-anchor="middle" fill="#000000">Isolator ISO-LV-0104</text>
+<polyline points="216,151 216,153.6" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="216" y="156.34" font-size="2.1" text-anchor="middle" fill="#000000">Supply 24 VDC, rail A</text>
+<text x="216" y="159.54" font-size="2.1" text-anchor="middle" fill="#000000">Fuse F07</text>
+<polyline points="230,142.5 276,142.5" fill="none" stroke="#000000" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polyline points="230,147.5 276,147.5" fill="none" stroke="#000000" stroke-width="0.3" stroke-dasharray="2 1.2"/>
+<polygon points="240.3,145 240.26,146.19 240.13,147.3 239.92,148.25 239.65,148.98 239.34,149.44 239,149.6 238.66,149.44 238.35,148.98 238.08,148.25 237.87,147.3 237.74,146.19 237.7,145 237.74,143.81 237.87,142.7 238.08,141.75 238.35,141.02 238.66,140.56 239,140.4 239.34,140.56 239.65,141.02 239.92,141.75 240.13,142.7 240.26,143.81" fill="none" stroke="#000000" stroke-width="0.2"/>
+<text x="247" y="140.74" font-size="2.1" text-anchor="middle" fill="#000000">SC-101</text>
+<polygon points="276,137 312,137 312,153 276,153" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<polygon points="276,140 282,140 282,145 276,145" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="279" y="143.31" font-size="2.3" text-anchor="middle" fill="#000000">5</text>
+<polygon points="276,145 282,145 282,150 276,150" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<text x="279" y="148.31" font-size="2.3" text-anchor="middle" fill="#000000">6</text>
+<text x="294" y="135.24" font-size="2.4" text-anchor="middle" fill="#000000" font-weight="bold">BPCS-CAB-01</text>
+<text x="297" y="140.94" font-size="2.7" text-anchor="middle" fill="#000000" font-weight="bold">AO   BPCS</text>
+<text x="297" y="144.81" font-size="2.3" text-anchor="middle" fill="#000000">R01   slot 3</text>
+<text x="297" y="148.41" font-size="2.3" text-anchor="middle" fill="#000000">channel 3</text>
+<text x="294" y="156.1" font-size="2" text-anchor="middle" fill="#666666">4-20 mA HART</text>
+<polyline points="312,99 345,99" fill="none" stroke="#000000" stroke-width="0.25"/>
+<circle cx="321" cy="99" r="0.8" fill="#ffffff" stroke="#000000" stroke-width="0.2"/>
+<circle cx="330" cy="99" r="0.8" fill="#ffffff" stroke="#000000" stroke-width="0.2"/>
+<circle cx="339" cy="99" r="0.8" fill="#ffffff" stroke="#000000" stroke-width="0.2"/>
+<polygon points="345,99 343.2,98.28 343.2,99.72" fill="#000000" stroke="#000000" stroke-width="0.1"/>
+<polyline points="352,106 352,145 312,145" fill="none" stroke="#000000" stroke-width="0.25"/>
+<circle cx="352" cy="115" r="0.8" fill="#ffffff" stroke="#000000" stroke-width="0.2"/>
+<circle cx="352" cy="124" r="0.8" fill="#ffffff" stroke="#000000" stroke-width="0.2"/>
+<circle cx="352" cy="133" r="0.8" fill="#ffffff" stroke="#000000" stroke-width="0.2"/>
+<circle cx="343" cy="145" r="0.8" fill="#ffffff" stroke="#000000" stroke-width="0.2"/>
+<circle cx="334" cy="145" r="0.8" fill="#ffffff" stroke="#000000" stroke-width="0.2"/>
+<circle cx="325" cy="145" r="0.8" fill="#ffffff" stroke="#000000" stroke-width="0.2"/>
+<circle cx="316" cy="145" r="0.8" fill="#ffffff" stroke="#000000" stroke-width="0.2"/>
+<polygon points="312,145 313.8,145.72 313.8,144.28" fill="#000000" stroke="#000000" stroke-width="0.1"/>
+<polygon points="345,92 359,92 359,106 345,106" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<circle cx="352" cy="99" r="7" fill="#ffffff" stroke="#000000" stroke-width="0.25"/>
+<polyline points="345,99 359,99" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="352" y="97.67" font-size="2.8" text-anchor="middle" fill="#000000" font-weight="bold">LIC</text>
+<text x="352" y="102.4" font-size="2.52" text-anchor="middle" fill="#000000">0104</text>
+<polygon points="360.5,103 368.5,103 368.5,106.4 360.5,106.4" fill="#F8CBAD" stroke="#666666" stroke-width="0.1"/>
+<text x="360.5" y="94.34" font-size="2.4" text-anchor="start" fill="#000000" font-weight="bold">H/L</text>
+<polyline points="10,224 410,224" fill="none" stroke="#000000" stroke-width="0.5"/>
+<polyline points="300,224 300,287" fill="none" stroke="#000000" stroke-width="0.5"/>
+<polygon points="10,224 300,224 300,228.6 10,228.6" fill="#E8ECF1" stroke="#000000" stroke-width="0.2"/>
+<text x="11" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Tag</text>
+<polygon points="10,228.6 27.89,228.6 27.89,233.2 10,233.2" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="11" y="231.64" font-size="2.1" text-anchor="start" fill="#000000">LT-0104</text>
+<polygon points="10,233.2 27.89,233.2 27.89,237.8 10,237.8" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="11" y="236.24" font-size="2.1" text-anchor="start" fill="#000000">LV-0104</text>
+<polygon points="10,237.8 27.89,237.8 27.89,242.4 10,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="11" y="240.84" font-size="2.1" text-anchor="start" fill="#000000">LG-0104</text>
+<text x="28.89" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Description</text>
+<polygon points="27.89,228.6 65.55,228.6 65.55,233.2 27.89,233.2" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="28.89" y="231.64" font-size="2.1" text-anchor="start" fill="#000000">Level transmitter</text>
+<polygon points="27.89,233.2 65.55,233.2 65.55,237.8 27.89,237.8" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="28.89" y="236.24" font-size="2.1" text-anchor="start" fill="#000000">Control valve</text>
+<polygon points="27.89,237.8 65.55,237.8 65.55,242.4 27.89,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="28.89" y="240.84" font-size="2.1" text-anchor="start" fill="#000000">Level gauge glass</text>
+<text x="66.55" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Manufacturer</text>
+<polygon points="65.55,228.6 88.15,228.6 88.15,233.2 65.55,233.2" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="66.55" y="231.64" font-size="2.1" text-anchor="start" fill="#000000">Sample</text>
+<polygon points="65.55,233.2 88.15,233.2 88.15,237.8 65.55,237.8" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="66.55" y="236.24" font-size="2.1" text-anchor="start" fill="#000000">Sample</text>
+<polygon points="65.55,237.8 88.15,237.8 88.15,242.4 65.55,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="66.55" y="240.84" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<text x="89.15" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Model</text>
+<polygon points="88.15,228.6 110.75,228.6 110.75,233.2 88.15,233.2" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="89.15" y="231.64" font-size="2.1" text-anchor="start" fill="#000000">Sample LT</text>
+<polygon points="88.15,233.2 110.75,233.2 110.75,237.8 88.15,237.8" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="89.15" y="236.24" font-size="2.1" text-anchor="start" fill="#000000">Sample LV</text>
+<polygon points="88.15,237.8 110.75,237.8 110.75,242.4 88.15,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="89.15" y="240.84" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<text x="111.75" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Input range</text>
+<polygon points="110.75,228.6 137.11,228.6 137.11,233.2 110.75,233.2" fill="#F8CBAD" stroke="#999999" stroke-width="0.1"/>
+<text x="111.75" y="231.64" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<polygon points="110.75,233.2 137.11,233.2 137.11,237.8 110.75,237.8" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="111.75" y="236.24" font-size="2.1" text-anchor="start" fill="#000000">4-20 mA HART</text>
+<polygon points="110.75,237.8 137.11,237.8 137.11,242.4 110.75,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="111.75" y="240.84" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<text x="138.11" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Output</text>
+<polygon points="137.11,228.6 160.65,228.6 160.65,233.2 137.11,233.2" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="138.11" y="231.64" font-size="2.1" text-anchor="start" fill="#000000">4-20 mA HART</text>
+<polygon points="137.11,233.2 160.65,233.2 160.65,237.8 137.11,237.8" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="138.11" y="236.24" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<polygon points="137.11,237.8 160.65,237.8 160.65,242.4 137.11,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="138.11" y="240.84" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<text x="161.65" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Alarm / trip</text>
+<polygon points="160.65,228.6 185.13,228.6 185.13,233.2 160.65,233.2" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="161.65" y="231.64" font-size="2.1" text-anchor="start" fill="#000000">L TBD  H TBD</text>
+<polygon points="160.65,233.2 185.13,233.2 185.13,237.8 160.65,237.8" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="161.65" y="236.24" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<polygon points="160.65,237.8 185.13,237.8 185.13,242.4 160.65,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="161.65" y="240.84" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<text x="186.13" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Fail</text>
+<polygon points="185.13,228.6 192.66,228.6 192.66,233.2 185.13,233.2" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="186.13" y="231.64" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<polygon points="185.13,233.2 192.66,233.2 192.66,237.8 185.13,237.8" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="186.13" y="236.24" font-size="2.1" text-anchor="start" fill="#000000">FO</text>
+<polygon points="185.13,237.8 192.66,237.8 192.66,242.4 185.13,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="186.13" y="240.84" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<text x="193.66" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Ex / area</text>
+<polygon points="192.66,228.6 220.91,228.6 220.91,233.2 192.66,233.2" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="193.66" y="231.64" font-size="2.1" text-anchor="start" fill="#000000">Ex ia</text>
+<polygon points="192.66,233.2 220.91,233.2 220.91,237.8 192.66,237.8" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="193.66" y="236.24" font-size="2.1" text-anchor="start" fill="#000000">Ex ia</text>
+<polygon points="192.66,237.8 220.91,237.8 220.91,242.4 192.66,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="193.66" y="240.84" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<text x="221.91" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Data sheet</text>
+<polygon points="220.91,228.6 240.68,228.6 240.68,233.2 220.91,233.2" fill="#F8CBAD" stroke="#999999" stroke-width="0.1"/>
+<text x="221.91" y="231.64" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<polygon points="220.91,233.2 240.68,233.2 240.68,237.8 220.91,237.8" fill="#F8CBAD" stroke="#999999" stroke-width="0.1"/>
+<text x="221.91" y="236.24" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<polygon points="220.91,237.8 240.68,237.8 240.68,242.4 220.91,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="221.91" y="240.84" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<text x="241.68" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Hook-up</text>
+<polygon points="240.68,228.6 257.63,228.6 257.63,233.2 240.68,233.2" fill="#F8CBAD" stroke="#999999" stroke-width="0.1"/>
+<text x="241.68" y="231.64" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<polygon points="240.68,233.2 257.63,233.2 257.63,237.8 240.68,237.8" fill="#F8CBAD" stroke="#999999" stroke-width="0.1"/>
+<text x="241.68" y="236.24" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<polygon points="240.68,237.8 257.63,237.8 257.63,242.4 240.68,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="241.68" y="240.84" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<text x="258.63" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">Location plan</text>
+<polygon points="257.63,228.6 275.52,228.6 275.52,233.2 257.63,233.2" fill="#F8CBAD" stroke="#999999" stroke-width="0.1"/>
+<text x="258.63" y="231.64" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<polygon points="257.63,233.2 275.52,233.2 275.52,237.8 257.63,237.8" fill="#F8CBAD" stroke="#999999" stroke-width="0.1"/>
+<text x="258.63" y="236.24" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<polygon points="257.63,237.8 275.52,237.8 275.52,242.4 257.63,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="258.63" y="240.84" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<text x="276.52" y="227.04" font-size="2.1" text-anchor="start" fill="#000000" font-weight="bold">P&amp;ID</text>
+<polygon points="275.52,228.6 300,228.6 300,233.2 275.52,233.2" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="276.52" y="231.64" font-size="2.1" text-anchor="start" fill="#000000">10-DD-01-PR-PID-0001</text>
+<polygon points="275.52,233.2 300,233.2 300,237.8 275.52,237.8" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="276.52" y="236.24" font-size="2.1" text-anchor="start" fill="#000000">10-DD-01-PR-PID-0001</text>
+<polygon points="275.52,237.8 300,237.8 300,242.4 275.52,242.4" fill="none" stroke="#999999" stroke-width="0.1"/>
+<text x="276.52" y="240.84" font-size="2.1" text-anchor="start" fill="#000000">10-DD-01-PR-PID-0001</text>
+<polyline points="10,262.8 300,262.8" fill="none" stroke="#000000" stroke-width="0.2"/>
+<polyline points="190,262.8 190,287" fill="none" stroke="#000000" stroke-width="0.2"/>
+<text x="12" y="266.57" font-size="2.2" text-anchor="start" fill="#000000" font-weight="bold">NOTES</text>
+<text x="12" y="269.7" font-size="2" text-anchor="start" fill="#000000">1. Orange: open, to be filled in in the loop data or the index.</text>
+<text x="12" y="272.4" font-size="2" text-anchor="start" fill="#000000">2. Blue wires: intrinsically safe circuit. Line with circles: software link.</text>
+<text x="12" y="275.1" font-size="2" text-anchor="start" fill="#000000">3. Cable screen earthed in the marshalling cabinet, cut back and insulated at the device.</text>
+<text x="12" y="277.8" font-size="2" text-anchor="start" fill="#000000">4. Terminals are not pictorial.</text>
+<text x="192" y="266.57" font-size="2.2" text-anchor="start" fill="#000000" font-weight="bold">REFERENCE DRAWINGS</text>
+<text x="192" y="269.7" font-size="2" text-anchor="start" fill="#666666">P&amp;ID</text>
+<text x="217" y="269.7" font-size="2" text-anchor="start" fill="#000000">10-DD-01-PR-PID-0001</text>
+<text x="192" y="272.4" font-size="2" text-anchor="start" fill="#666666">Instrument index</text>
+<text x="217" y="272.4" font-size="2" text-anchor="start" fill="#000000">10-DD-01-IN-IDX-0001</text>
+<text x="192" y="275.1" font-size="2" text-anchor="start" fill="#666666">I/O list</text>
+<text x="217" y="275.1" font-size="2" text-anchor="start" fill="#000000">10-DD-01-IN-IOL-0001</text>
+<text x="192" y="277.8" font-size="2" text-anchor="start" fill="#666666">I/O assignment</text>
+<text x="217" y="277.8" font-size="2" text-anchor="start" fill="#000000">10-DD-01-IN-IOA-0001</text>
+<text x="192" y="280.5" font-size="2" text-anchor="start" fill="#666666">Cause and effect</text>
+<text x="217" y="280.5" font-size="2" text-anchor="start" fill="#000000">10-DD-01-IN-CEM-0001</text>
+<text x="302" y="228.55" font-size="3" text-anchor="start" fill="#1F3A5F" font-weight="bold">ACME PROCESS ENGINEERING</text>
+<text x="302" y="232.61" font-size="2.3" text-anchor="start" fill="#000000">SAMPLE DISTILLERY  P-2601  ETHANOL RECOVERY UNIT</text>
+<polyline points="300,234.5 410,234.5" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="355" y="238.91" font-size="2.6" text-anchor="middle" fill="#666666" font-weight="bold">INSTRUMENT LOOP DIAGRAM</text>
+<text x="355" y="245.35" font-size="5" text-anchor="middle" fill="#1F3A5F" font-weight="bold">L-0104</text>
+<text x="355" y="249.98" font-size="2.8" text-anchor="middle" fill="#000000">Level control, Ethanol column (C-101)</text>
+<polyline points="300,252 410,252" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="301" y="270.67" font-size="1.9" text-anchor="start" fill="#666666" font-weight="bold">REV</text>
+<text x="301" y="266.74" font-size="2.1" text-anchor="start" fill="#000000">A</text>
+<polyline points="309,252 309,272" fill="none" stroke="#000000" stroke-width="0.1"/>
+<text x="310" y="270.67" font-size="1.9" text-anchor="start" fill="#666666" font-weight="bold">DATE</text>
+<text x="310" y="266.74" font-size="2.1" text-anchor="start" fill="#000000">2026-12-28</text>
+<polyline points="328,252 328,272" fill="none" stroke="#000000" stroke-width="0.1"/>
+<text x="329" y="270.67" font-size="1.9" text-anchor="start" fill="#666666" font-weight="bold">DESCRIPTION</text>
+<text x="329" y="266.74" font-size="2.1" text-anchor="start" fill="#000000">Issued for review</text>
+<polyline points="368,252 368,272" fill="none" stroke="#000000" stroke-width="0.1"/>
+<text x="369" y="270.67" font-size="1.9" text-anchor="start" fill="#666666" font-weight="bold">BY</text>
+<text x="369" y="266.74" font-size="2.1" text-anchor="start" fill="#000000">AB</text>
+<polyline points="381,252 381,272" fill="none" stroke="#000000" stroke-width="0.1"/>
+<text x="382" y="270.67" font-size="1.9" text-anchor="start" fill="#666666" font-weight="bold">CHK</text>
+<text x="382" y="266.74" font-size="2.1" text-anchor="start" fill="#000000">MT</text>
+<polyline points="394,252 394,272" fill="none" stroke="#000000" stroke-width="0.1"/>
+<text x="395" y="270.67" font-size="1.9" text-anchor="start" fill="#666666" font-weight="bold">APP</text>
+<text x="395" y="266.74" font-size="2.1" text-anchor="start" fill="#000000"></text>
+<polyline points="300,268 410,268" fill="none" stroke="#000000" stroke-width="0.1"/>
+<polyline points="300,264 410,264" fill="none" stroke="#000000" stroke-width="0.1"/>
+<polyline points="300,260 410,260" fill="none" stroke="#000000" stroke-width="0.1"/>
+<polyline points="300,256 410,256" fill="none" stroke="#000000" stroke-width="0.1"/>
+<polyline points="300,272 410,272" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="302" y="275.47" font-size="1.9" text-anchor="start" fill="#666666">DRAWING NO.</text>
+<text x="302" y="281.55" font-size="3" text-anchor="start" fill="#000000" font-weight="bold">10-DD-01-IN-ILD-L-0104</text>
+<polyline points="374,272 374,287" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="376" y="275.47" font-size="1.9" text-anchor="start" fill="#666666">REV.</text>
+<text x="376" y="281.55" font-size="3" text-anchor="start" fill="#000000" font-weight="bold">A</text>
+<polyline points="388,272 388,287" fill="none" stroke="#000000" stroke-width="0.25"/>
+<text x="390" y="275.47" font-size="1.9" text-anchor="start" fill="#666666">SHEET</text>
+<text x="390" y="281.55" font-size="3" text-anchor="start" fill="#000000" font-weight="bold">1 of 1</text>
+<text x="302" y="285.9" font-size="2" text-anchor="start" fill="#9C2A2A">PRELIMINARY: for review by the responsible I&amp;C engineer.</text>
+</svg>

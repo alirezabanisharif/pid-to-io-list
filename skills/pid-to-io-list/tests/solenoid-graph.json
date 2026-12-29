@@ -1,0 +1,192 @@
+{
+ "format": "pid-graph/1",
+ "sheets": [
+  {
+   "page": 1,
+   "number": "50-PID-0001",
+   "title": "Made-up test sheet",
+   "revision": "A",
+   "status": "issued for review"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "P-501",
+   "type": "Equipment",
+   "kind": "centrifugal_pump",
+   "tag": "P-501",
+   "name": "",
+   "attributes": {},
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "LT-501",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "LT-501",
+   "name": "",
+   "attributes": {
+    "location": "field"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "LSLL-501",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "LSLL-501",
+   "name": "",
+   "attributes": {
+    "location": "sis"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "E-501",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "E-501",
+   "name": "",
+   "attributes": {
+    "location": "sis"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "XV-501",
+   "type": "Component",
+   "kind": "on_off_valve",
+   "tag": "XV-501",
+   "name": "",
+   "attributes": {
+    "fail_position": "FC"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "XY-501",
+   "type": "Component",
+   "kind": "solenoid_valve",
+   "tag": "XY-501",
+   "name": "",
+   "attributes": {},
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "zf",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "ZSO-501",
+   "name": "",
+   "attributes": {
+    "location": "field"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "zs",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "ZSO-501",
+   "name": "",
+   "attributes": {
+    "location": "sis"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "HS-501",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "HS-501",
+   "name": "",
+   "attributes": {
+    "location": "local"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "type": "MEASURES",
+   "source": "zf",
+   "target": "XV-501"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "LT-501",
+   "target": "LSLL-501"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "LSLL-501",
+   "target": "E-501"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "HS-501",
+   "target": "E-501"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "zf",
+   "target": "zs"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "zs",
+   "target": "E-501"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "E-501",
+   "target": "XY-501"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "XY-501",
+   "target": "XV-501"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "E-501",
+   "target": "P-501"
+  }
+ ]
+}

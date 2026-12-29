@@ -10,6 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import cause_effect as ce  # noqa: E402
 import io_assignment as ia  # noqa: E402
+import loop_diagram as ld  # noqa: E402
 import pid_to_io as t  # noqa: E402
 
 IN = os.path.join(ROOT, "examples", "input")
@@ -505,6 +506,181 @@ def test_ce_excel_round_trip():
                        cause_effect=os.path.join(d, "cause_effect.xlsx"))
     assert r2["cause_effect"]["relations"] == r["cause_effect"]["relations"]
     assert not [f for f in r2["findings"] if f["check"] == "C18"]
+
+
+LOOP_DATA = os.path.join(IN, "ethanol-loop-data-filled.csv")
+
+
+def loop_run(src=COL, index=FILLED, change=None, edit=None):
+    with tempfile.TemporaryDirectory() as d:
+        paths = []
+        for n, f in enumerate(src):
+            m = json.load(open(f, encoding="utf-8"))
+            if edit:
+                edit(m)
+            paths.append(os.path.join(d, f"{n}.json"))
+            json.dump(m, open(paths[-1], "w", encoding="utf-8"))
+        old = True
+        if change:
+            rows = ld.read(LOOP_DATA)
+            change({r["io_tag"]: r for r in rows})
+            old = os.path.join(d, "l.csv")
+            t.write_csv(old, ld.COLS, rows)
+        return t.convert(paths, index, hardware=ia.load_hardware(), loops=old)
+
+
+def loop(res, name):
+    return next(x for x in res["loops"]["loops"] if x["loop"] == name)
+
+
+def test_loops_every_signal_on_one_sheet():
+    r = loop_run()
+    on = [s["io_tag"] for x in r["loops"]["loops"] for s in x["signals"]]
+    assert sorted(on) == sorted(s["io_tag"] for s in r["io"]) and len(on) == len(set(on))
+    assert [d["io_tag"] for d in r["loops"]["data"]] == on
+
+
+def test_loops_content():
+    r = loop_run()
+    f = loop(r, "F-0101")
+    assert [s["io_tag"] for s in f["signals"]] == ["FT-0101", "FV-0101"] and f["title"].startswith("Flow control")
+    assert set(f["links"]) == {("FT-0101", "FIC-0101"), ("FIC-0101", "FV-0101")}
+    trip = loop(r, "L-0105")
+    assert trip["title"].startswith("Level low-low trip")
+    assert ("LSLL-0105", "to", "I-0106 (P-102A, P-102B)") in {
+        (q[0], "from" if q[2] else "to", q[1]) for q in trip["refs"]}
+
+
+def test_loops_shutdown_valve_has_its_own_sheet():
+    r = loop_run([FLARE], None)
+    assert [s["io_tag"] for s in loop(r, "SDV-0110")["signals"]] == ["SDV-0110-ZSO", "SDV-0110-ZSC", "SDV-0110"]
+    assert [s["io_tag"] for s in loop(r, "L-0110")["signals"]] == ["LT-0110"]
+
+
+def test_loops_wiring_is_not_invented():
+    r = loop_run()
+    assert all(not d[k] for d in r["loops"]["data"] for k in ld.INPUT)
+    assert "junction box" in hits(r, "C19", "F-0101")[0]["finding"]
+
+
+def test_loops_filled_data_is_drawn():
+    r = loop_run(change=lambda d: None)
+    assert not hits(r, "C19", "F-0101") and not [f for f in r["findings"] if f["check"] in ("C20", "C21")]
+    x = loop(r, "F-0101")
+    s = ld.sheet(x, x["signals"], 1, 1, r, 1, 1).svg()
+    for word in ("JB-101", "MC-101", "FT-0101-1", "ISO-FT-0101", "REV", "BPCS-CAB-01"):
+        assert word in s, word
+
+
+def test_loops_double_use_and_mixing():
+    def bad(d):
+        d["FV-0101"]["jb_term_1"] = d["FT-0101"]["jb_term_1"]
+        d["TV-0102"]["pair"] = d["TT-0102"]["pair"]
+        d["P-101A-RUN"].update(jb_no="JB-101", multicable="MC-101", pair="99")
+    f = [(x["severity"], x["item"], x["finding"]) for x in loop_run(change=bad)["findings"] if x["check"] == "C21"]
+    assert any(s == "Error" and "terminal 1 used" in w for s, i, w in f)
+    assert any(s == "Error" and i == "MC-101" and "pair" in w for s, i, w in f)
+    assert any(s == "Error" and i == "MC-101" and "IS and non-IS" in w for s, i, w in f)
+    assert any(s == "Warning" and i == "JB-101" and "IS and non-IS" in w for s, i, w in f)
+
+
+def test_loops_removed_signal_and_moved_channel():
+    def no_ft(m):
+        ids = {n["id"] for n in m["nodes"] if n.get("tag") == "FT-0101"}
+        m["signals"] = [s for s in m["signals"] if s["a"] not in ids]
+        m["nodes"] = [n for n in m["nodes"] if n["id"] not in ids]
+        m["edges"] = [e for e in m["edges"] if not ids & {e["a"], e["b"]}]
+        for p in m["pieces"]:
+            p["nodes"] = [i for i in p["nodes"] if i not in ids]
+    idx = [x for x in index_rows() if x["tag"] != "FT-0101"]
+    with tempfile.TemporaryDirectory() as d:
+        i = os.path.join(d, "i.csv")
+        t.write_csv(i, t.INDEX_COLS, idx)
+        r = loop_run(index=i, change=lambda d: None, edit=no_ft)
+    f = hits(r, "C20", "FT-0101")
+    assert f and "JB-101" in f[0]["finding"]
+    assert any(x["check"] == "C20" and "channel changed" in x["finding"] for x in r["findings"])
+
+
+def sheets(res):
+    return [(x, ld.sheet(x, x["signals"], 1, 1, res, 1, 1)) for x in res["loops"]["loops"]]
+
+
+def test_loops_agree_with_the_raw_pid():
+    """Read the P&ID files again, without the converter, and look for every signal line on the sheets."""
+    for src, r in ((COL, loop_run(change=lambda d: None)), ([FLARE], loop_run([FLARE], None))):
+        words = [{o[3] for o in p.ops if o[0] == "t"} for _, p in sheets(r)]
+        flat = [" ".join(w) for w in words]
+        for s in r["io"]:
+            on = [i for i, w in enumerate(words) if s["io_tag"] + "-1" in w]
+            assert len(on) == 1, s["io_tag"]
+            assert {s["cabinet"], f"{s['rack']}   slot {s['slot']}", f"channel {s['channel']}"} <= words[on[0]], s["io_tag"]
+        n = 0
+        for f in src:
+            m = json.load(open(f, encoding="utf-8"))
+            N = {x["id"]: x.get("tag") or x.get("owner") for x in m["nodes"]}
+            for e in m["signals"]:
+                a, b = (re.sub(r"^\d+-(?=[A-Z]{2})", "", N[e[k]]).split("-") for k in "ab")
+                assert any(all(q in w for q in a + b) for w in flat), (a, b)
+                n += 1
+            for x in m["nodes"]:
+                if x["kind"] == "fe":
+                    assert any({"FE", x["inst"].split("-")[1]} <= w for w in words), x["inst"]
+        assert n
+
+
+def test_loops_texts_do_not_overlap():
+    from vector import width
+    for r in (loop_run(), loop_run(change=lambda d: None), loop_run([FLARE], None)):
+        for x, p in sheets(r):
+            box = []
+            for o in p.ops:
+                if o[0] == "t" and o[3]:
+                    _, a, y, s, size, bold, anchor, _ = o
+                    w = width(s, size, bold)
+                    a -= {"start": 0, "middle": w / 2, "end": w}[anchor]
+                    box.append((a, y - 0.36 * size, a + w, y + 0.36 * size, s))
+                    assert 10 <= a and a + w <= 410.01 and 10 <= y <= 287, (x["loop"], s)
+            for i, a in enumerate(box):
+                for b in box[i + 1:]:
+                    assert a[2] <= b[0] + 0.05 or b[2] <= a[0] + 0.05 or a[3] <= b[1] + 0.05 or b[3] <= a[1] + 0.05, \
+                        (x["loop"], a[4], b[4])
+
+
+def test_loops_files_and_round_trip():
+    r = loop_run(change=lambda d: None)
+    with tempfile.TemporaryDirectory() as d:
+        t.save(r, d)
+        pdf = open(os.path.join(d, "loop_diagrams.pdf"), "rb").read()
+        assert pdf.startswith(b"%PDF") and pdf.count(b"/Type/Page/") == len(r["loops"]["loops"])
+        assert len(os.listdir(os.path.join(d, "loops"))) == len(r["loops"]["loops"])
+        a = [{k: str(v) for k, v in x.items()} for x in r["loops"]["data"]]
+        assert ld.read(os.path.join(d, "loop_data.xlsx")) == a
+
+
+SOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "solenoid-graph.json")          # a made-up sheet with habits of real EPC drawings
+
+
+def test_solenoid_and_position_switch_with_their_own_tags():
+    r = t.convert([SOL])
+    tags = {s["io_tag"]: (s["signal_type"], s["system"]) for s in r["io"]}
+    assert not [k for k in tags if k.startswith("XV-501")], "the valve must not count its solenoid and switches again"
+    assert tags["XY-501"] == ("DO", "SIS") and tags["ZSO-501"] == ("DI", "SIS") and tags["LT-501"] == ("AI", "SIS")
+    assert not hits(r, "C2", "ZSO-501"), "a device and the function it reports to can share one tag"
+
+
+def test_project_logic_letters():
+    r = t.convert([SOL], cause_effect=True)
+    assert "logic_letters" in hits(r, "C15", "E-501")[0]["finding"]
+    cfg = t.load_config()
+    cfg["logic_letters"]["trip"].append("E")
+    r = t.convert([SOL], cfg=cfg, cause_effect=True, loops=True)
+    rel = {(x["cause"], x["effect"]): x for x in r["cause_effect"]["relations"]}
+    assert rel["LSLL-501", "XV-501"]["action"] == "CL" and rel["LSLL-501", "XV-501"]["output_signal"] == "XY-501"
+    assert rel["LSLL-501", "P-501"]["action"] == "OFF" and ("HS-501", "XV-501") in rel
+    assert not [f for f in r["findings"] if f["check"] == "C15" and f["severity"] == "Error"]
+    wired = [s["io_tag"] for x in r["loops"]["loops"] for s in x["signals"]]
+    assert sorted(wired) == sorted(s["io_tag"] for s in r["io"])
 
 
 if __name__ == "__main__":

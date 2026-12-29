@@ -53,3 +53,13 @@ A relation that is no longer drawn on the P&ID stays in the matrix and is report
 - B. Fernández et al., "Cause-and-effect matrix specifications for safety critical systems at CERN", ICALEPCS 2019
 
 The matrix is a draft for the review of the process, safety and I&C engineers. It does not replace the safety requirements specification.
+
+## Logic letters of the project
+
+`I` and `IS` are read as interlocks, `UC`, `US` and `UY` as other logic. Many companies use their own letters, for example `E` for emergency shutdown. Add them in the project file:
+
+```json
+{"logic_letters": {"trip": ["I", "IS", "E"], "other": ["UC", "US", "UY", "D"]}}
+```
+
+`trip`: the action follows from the fail position or the motor. `other`: the action stays open. A single letter in a PLC or SIS bubble that is not in the list is reported by C15.

@@ -5,7 +5,8 @@
     "control_valve": "AO",
     "onoff_valve": "DO; ZSO:DI; ZSC:DI",
     "motor": "RUN:DI; FLT:DI; START:DO; STOP:DO",
-    "motor_trip": "TRIP:DO@SIS"
+    "solenoid": "DO",
+  "motor_trip": "TRIP:DO@SIS"
   },
   "signal_spec": {
     "AI": "4-20 mA HART",
@@ -14,6 +15,10 @@
     "DO": "24 VDC",
     "motor DI": "24 VDC, dry contact from MCC",
     "motor DO": "24 VDC, interposing relay in MCC"
+  },
+  "logic_letters": {
+    "trip": ["I", "IS"],
+    "other": ["UC", "US", "UY"]
   },
   "motor_system": "BPCS",
   "spare_percent": {
@@ -30,6 +35,7 @@
     "io_list_number": "",
     "assignment_number": "",
     "cause_effect_number": "",
+    "loop_diagram_number": "",
     "revisions": []
   }
 }
