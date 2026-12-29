@@ -1,6 +1,6 @@
 # P&ID to Instrument Index and I/O List
 
-Turns the JSON of a P&ID, and the instrument data sheets if you have them, into an Instrument Index, an I/O List, a channel assignment with cabinet sizing, a cause and effect matrix, loop diagrams, and a check report. A tag drawn on the P&ID is never typed again.
+Turns the JSON of a P&ID, and the instrument data sheets if you have them, into an Instrument Index, an I/O List, a channel assignment with cabinet sizing, a cause and effect matrix, loop diagrams, a cable schedule with wiring diagrams, and a check report. A tag drawn on the P&ID is never typed again.
 
 ![A P&ID, the index rows and the I/O rows made from it](skills/pid-to-io-list/images/pid-to-lists.png)
 
@@ -73,6 +73,16 @@ After a P&ID revision your entries are kept, and a trip that is no longer drawn 
 
 Terminals and cables are not on a P&ID, so the tool leaves them as orange boxes. Fill them in once in `loop_data.xlsx`; they are kept on the next run and checked for double use.
 
+## Cable schedule and wiring diagrams
+
+`--cables` turns the same loop data into a cable schedule, a take-off per cable type and a wiring diagram for every junction box and marshalling strip.
+
+![Wiring diagram of a junction box](skills/pid-to-io-list/images/wiring-diagram.png)
+
+*Junction box JB-101, with sample wiring data. [All wiring diagrams](skills/pid-to-io-list/examples/ethanol-column-assigned/wiring_diagrams.pdf) · [Cable schedule](skills/pid-to-io-list/examples/ethanol-column-assigned/cable_schedule.xlsx) · [Rules](skills/pid-to-io-list/CABLES.md)*
+
+It reports a cable number with two types or two ends, a pair that does not exist, and too few spare pairs. Lengths and sizes are yours to fill in.
+
 ## Install in Claude
 
 **Claude.ai or the desktop app:** on this page choose Code, Download ZIP, and upload that zip on the "Upload a plugin" page. If the page says it finds no manifest, unzip it and zip the contents of the folder again, so that `.claude-plugin` sits at the top of the zip.
@@ -105,7 +115,8 @@ python3 scripts/pid_to_io.py sheet1_model.json sheet2_model.json --out out/
 | `io_assignment.xlsx` / `.csv` | With `--assign`: cabinet layout, channel list with spares, cabinet sizing |
 | `cause_effect.xlsx` / `.csv` | With `--cause-effect`: matrix, list of relations, open items |
 | `loop_diagrams.pdf`, `loops/*.svg`, `loop_data.xlsx` | With `--loops`: the sheets and the wiring data behind them |
-| `check_report.md` | Findings of checks C1 to C21, each with its clause |
+| `cable_schedule.xlsx` / `.csv`, `wiring_diagrams.pdf`, `wiring/*.svg` | With `--cables`: schedule, take-off and wiring diagrams |
+| `check_report.md` | Findings of checks C1 to C24, each with its clause |
 
 ## Working with it
 

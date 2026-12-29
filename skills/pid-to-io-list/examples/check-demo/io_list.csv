@@ -1,7 +1,7 @@
-﻿io_tag,instrument_tag,loop_number,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
-LT-0201,LT-0201,0201,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
-LV-0201,LV-0201,0201,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,
-40-P-0201-RUN,40-P-0201,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
-40-P-0201-FLT,40-P-0201,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
-40-P-0201-START,40-P-0201,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
-40-P-0201-STOP,40-P-0201,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
+﻿io_tag,instrument_tag,loop_number,service_description,pid_drawing,from,to,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,range_min,range_max,range_units,alarm_LL,alarm_L,alarm_H,alarm_HH,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
+LT-0201,LT-0201,0201,"Level, Separator (40-V-0201)",40-DD-02-PR-PID-0001,Field,BPCS,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,,,,,,,,
+LV-0201,LV-0201,0201,"Level control valve, line 3""-P-40204-A1-N",40-DD-02-PR-PID-0001,BPCS,Field,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,,,,,,,,
+40-P-0201-RUN,40-P-0201,,"Motor, 40-P-0201",40-DD-02-PR-PID-0001,MCC,BPCS,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+40-P-0201-FLT,40-P-0201,,"Motor, 40-P-0201",40-DD-02-PR-PID-0001,MCC,BPCS,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+40-P-0201-START,40-P-0201,,"Motor, 40-P-0201",40-DD-02-PR-PID-0001,BPCS,MCC,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+40-P-0201-STOP,40-P-0201,,"Motor, 40-P-0201",40-DD-02-PR-PID-0001,BPCS,MCC,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,

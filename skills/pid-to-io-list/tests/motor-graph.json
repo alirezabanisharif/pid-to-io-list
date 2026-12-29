@@ -1,0 +1,218 @@
+{
+ "format": "pid-graph/1",
+ "sheets": [
+  {
+   "page": 1,
+   "number": "60-PID-0001",
+   "title": "Made-up test sheet",
+   "revision": "A",
+   "status": "issued for review"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "P-601A",
+   "type": "Equipment",
+   "kind": "centrifugal_pump",
+   "tag": "P-601A",
+   "name": "",
+   "attributes": {},
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "P-601B",
+   "type": "Equipment",
+   "kind": "centrifugal_pump",
+   "tag": "P-601B",
+   "name": "",
+   "attributes": {},
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "PU-7",
+   "type": "Equipment",
+   "kind": "centrifugal_pump",
+   "tag": "PU-7",
+   "name": "",
+   "attributes": {},
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "M-9",
+   "type": "Equipment",
+   "kind": "agitator",
+   "tag": "M-9",
+   "name": "",
+   "attributes": {},
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "XC-1",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "XC-1",
+   "name": "",
+   "attributes": {
+    "location": "plc"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "SC-7",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "SC-7",
+   "name": "",
+   "attributes": {
+    "location": "panel"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "YS-7A",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "YS-7A",
+   "name": "",
+   "attributes": {
+    "location": "field"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "YS-7B",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "YS-7B",
+   "name": "",
+   "attributes": {
+    "location": "field"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "YS-601A",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "YS-601A",
+   "name": "",
+   "attributes": {
+    "location": "field"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "HS-9",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "HS-9",
+   "name": "",
+   "attributes": {
+    "location": "field"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "SIC-601",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "SIC-601",
+   "name": "",
+   "attributes": {
+    "location": "dcs"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "type": "SIGNAL_TO",
+   "source": "XC-1",
+   "target": "SC-7"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "SC-7",
+   "target": "PU-7"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "YS-7A",
+   "target": "XC-1"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "YS-7B",
+   "target": "XC-1"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "YS-601A",
+   "target": "XC-1"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "XC-1",
+   "target": "P-601A"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "XC-1",
+   "target": "P-601B"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "SIC-601",
+   "target": "P-601B"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "HS-9",
+   "target": "M-9"
+  }
+ ]
+}

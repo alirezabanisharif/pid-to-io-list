@@ -1,6 +1,6 @@
 # Check report
 
-pid_to_io.py 1.6.0. 42 index rows, 35 I/O signals: **6 errors, 48 warnings**.
+pid_to_io.py 1.7.0. 42 index rows, 35 I/O signals: **6 errors, 44 warnings**.
 
 ## Checks
 
@@ -24,9 +24,12 @@ pid_to_io.py 1.6.0. 42 index rows, 35 I/O signals: **6 errors, 48 warnings**.
 | C16 | Every relation has an action, and a valve trips to its fail position | 0 | 0 | Project |
 | C17 | Voting and reset are filled in for the SIS; cause and effect name the same SIF | 0 | 2 | IEC 61511-1:2003 clause 10 (safety requirements specification) |
 | C18 | The matrix and the P&ID hold the same relations | 0 | 0 | Project |
-| C19 | Loop diagram: minimum content filled in | 0 | 9 | ISA-5.4-1991 5.2 |
+| C19 | Loop diagram: minimum content filled in | 0 | 5 | ISA-5.4-1991 5.2 |
 | C20 | Loop data and I/O List hold the same signals and channels | 0 | 0 | Project |
 | C21 | A terminal and a pair are used once; IS and non-IS apart | 0 | 0 | Project; for IS and non-IS see IEC 60079-14 (text not consulted) |
+| C22 | Every signal runs in numbered cables with type and length | 0 | 0 | Project |
+| C23 | One cable number is one cable: same type and ends, enough pairs | 0 | 0 | Project |
+| C24 | Cable schedule and loop data hold the same cables | 0 | 0 | Project |
 
 ## Findings
 
@@ -81,10 +84,6 @@ pid_to_io.py 1.6.0. 42 index rows, 35 I/O signals: **6 errors, 48 warnings**.
 | Warning | C19 | L-0104 | open: controller action (DIR or REV) |
 | Warning | C19 | L-0203 | open: controller action (DIR or REV) |
 | Warning | C19 | P-0201 | open: controller action (DIR or REV) |
-| Warning | C19 | P-101A | open: terminals at the device, field cable, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours |
-| Warning | C19 | P-101B | open: terminals at the device, field cable, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours |
-| Warning | C19 | P-102A | open: terminals at the device, field cable, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours |
-| Warning | C19 | P-102B | open: terminals at the device, field cable, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours |
 | Warning | C19 | T-0102 | open: controller action (DIR or REV) |
 | Info | C6 | all | IS 15, non-IS 20, TBD 0 (TBD: protection_concept is blank) |
 | Info | C7 | BPCS AI | 7 used + 2 spare = 9 |

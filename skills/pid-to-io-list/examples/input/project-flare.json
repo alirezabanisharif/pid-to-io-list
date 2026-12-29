@@ -10,6 +10,8 @@
     "io_list_number": "30-DD-01-IN-IOL-0001",
     "cause_effect_number": "30-DD-01-IN-CEM-0001",
     "loop_diagram_number": "30-DD-01-IN-ILD-{loop}",
+    "cable_schedule_number": "30-DD-01-IN-CBL-0001",
+    "wiring_diagram_number": "30-DD-01-IN-WRD-0001",
     "revisions": [
       {
         "rev": "A",

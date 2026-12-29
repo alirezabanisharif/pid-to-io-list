@@ -1,2 +1,2 @@
-io_tag,instrument_tag,loop_number,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
-FT-101,FT-101,101,AI,4-20 mA HART,Input,BPCS,IS,,1oo1,,,,,,,,
+io_tag,instrument_tag,loop_number,service_description,pid_drawing,from,to,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,range_min,range_max,range_units,alarm_LL,alarm_L,alarm_H,alarm_HH,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
+FT-101,FT-101,101,Feed to C-101,P&ID-100-001,Field,BPCS,AI,4-20 mA HART,Input,BPCS,IS,,1oo1,0,12000,kg/h,,,,,,,,,,,,

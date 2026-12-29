@@ -1,6 +1,6 @@
 # Check report
 
-pid_to_io.py 1.6.0. 18 index rows, 17 I/O signals: **4 errors, 35 warnings**.
+pid_to_io.py 1.7.0. 18 index rows, 17 I/O signals: **4 errors, 38 warnings**.
 
 ## Checks
 
@@ -27,6 +27,9 @@ pid_to_io.py 1.6.0. 18 index rows, 17 I/O signals: **4 errors, 35 warnings**.
 | C19 | Loop diagram: minimum content filled in | 0 | 7 | ISA-5.4-1991 5.2 |
 | C20 | Loop data and I/O List hold the same signals and channels | 0 | 0 | Project |
 | C21 | A terminal and a pair are used once; IS and non-IS apart | 0 | 0 | Project; for IS and non-IS see IEC 60079-14 (text not consulted) |
+| C22 | Every signal runs in numbered cables with type and length | 0 | 3 | Project |
+| C23 | One cable number is one cable: same type and ends, enough pairs | 0 | 0 | Project |
+| C24 | Cable schedule and loop data hold the same cables | 0 | 0 | Project |
 
 ## Findings
 
@@ -71,6 +74,9 @@ pid_to_io.py 1.6.0. 18 index rows, 17 I/O signals: **4 errors, 35 warnings**.
 | Warning | C19 | P-0110 | open: field cable, junction box, multicable and pair, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours, protection concept (index) |
 | Warning | C19 | SDV-0110 | open: terminals at the device, field cable, junction box, multicable and pair, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours, protection concept (index) |
 | Warning | C19 | T-0110 | open: field cable, junction box, multicable and pair, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours, protection concept (index) |
+| Warning | C22 | Field cables | 17 signal(s) without a cable number: LT-0110, PT-0110, SDV-0110-ZSO, SDV-0110-ZSC, SDV-0110, TT-0110, ... |
+| Warning | C22 | Multicables | 7 signal(s) without a cable number: LT-0110, PT-0110, SDV-0110-ZSO, SDV-0110-ZSC, SDV-0110, TT-0110, ... |
+| Warning | C22 | System cables | 17 signal(s) without a cable number: LT-0110, PT-0110, SDV-0110-ZSO, SDV-0110-ZSC, SDV-0110, TT-0110, ... |
 | Info | C6 | all | IS 0, non-IS 10, TBD 7 (TBD: protection_concept is blank) |
 | Info | C7 | BPCS AI | 3 used + 1 spare = 4 |
 | Info | C7 | BPCS DI | 4 used + 1 spare = 5 |

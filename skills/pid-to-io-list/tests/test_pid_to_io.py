@@ -8,6 +8,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import cable_schedule as cs  # noqa: E402
 import cause_effect as ce  # noqa: E402
 import io_assignment as ia  # noqa: E402
 import loop_diagram as ld  # noqa: E402
@@ -658,6 +659,103 @@ def test_loops_files_and_round_trip():
         assert ld.read(os.path.join(d, "loop_data.xlsx")) == a
 
 
+CABLES = os.path.join(IN, "ethanol-cable-schedule-filled.csv")
+
+
+def cable_run(change=None, schedule=None):
+    """change(loop data by tag), schedule(cables by number) before the run."""
+    with tempfile.TemporaryDirectory() as d:
+        rows, cab = ld.read(LOOP_DATA), cs.read(CABLES)
+        if change:
+            change({r["io_tag"]: r for r in rows})
+        if schedule:
+            schedule({r["cable_no"]: r for r in cab})
+        a, b = os.path.join(d, "l.csv"), os.path.join(d, "c.csv")
+        t.write_csv(a, ld.COLS, rows)
+        t.write_csv(b, cs.COLS, cab)
+        return t.convert(COL, FILLED, hardware=ia.load_hardware(), loops=a, cables=b)
+
+
+def cable(res, no):
+    return next(c for c in res["cables"]["rows"] if c["cable_no"] == no)
+
+
+def test_cables_every_signal_and_end():
+    r = cable_run()
+    for cat, col in zip(cs.CATEGORY, ("field_cable", "multicable", "system_cable")):
+        want = sorted(d["io_tag"] for d in r["loops"]["data"] if d[col])
+        got = sorted(s for c in r["cables"]["rows"] if c["category"] == cat for s in c["signals"].split(", "))
+        assert got == want, cat
+    c = cable(r, "MC-101")
+    assert (c["from"], c["to"], c["capacity"], c["used"], c["spare"], c["length_m"]) == \
+        ("JB-101", "TS-101", "16 pair", 13, 3, "85")
+    assert cable(r, "W-P-101A")["used"] == 8 and cable(r, "W-P-101A")["from"] == "MCC P-101A"
+    assert not [f for f in r["findings"] if f["check"] in ("C21", "C22", "C23", "C24")]
+    assert next(s for s in r["io"] if s["io_tag"] == "FT-0101")["cable_no"] == "W-FT-0101"
+
+
+def test_cables_takeoff():
+    r = cable_run(schedule=lambda c: c["W-FT-0101"].update(length_m="") or c["W-FV-0101"].update(length_m="24,5"))
+    x = next(x for x in r["cables"]["takeoff"] if x["type"].startswith("1 pair"))
+    lens = [cs.number(c["length_m"]) or 0 for c in r["cables"]["rows"] if c["type"].startswith("1 pair")]
+    assert 24.5 in lens and x["length"] == sum(lens) and x["order"] == -(-round(sum(lens) * 110) // 100) and x["open"] == 1
+    assert "length" in hits(r, "C22", "W-FT-0101")[0]["finding"]
+    assert next(x for x in r["cables"]["takeoff"] if x["type"].startswith("40 core"))["glands"] == 0
+
+
+def test_cables_errors():
+    def bad(d):
+        d["TT-0102"]["jb_no"] = "JB-109"                 # MC-101 starts at two boxes
+        d["LV-0203"]["pair"] = "17"
+        d["PT-0103"]["field_cable"] = "W-LT-0104"        # one field cable for two devices
+        d["LT-0204"]["multicable_type"] = "8 pair, screened"
+        d["LT-0105"]["field_cable"] = "SC-101"
+    f = [(x["severity"], x["item"], x["finding"]) for x in cable_run(bad)["findings"] if x["check"] == "C23"]
+    for item, word in (("MC-101", "starts at"), ("MC-101", "pair 17"), ("W-LT-0104", "starts at"), ("W-LT-0104", "2 pairs used"),
+                       ("MC-102", "different types"), ("SC-101", "number used for")):
+        assert any(s == "Error" and i == item and word in w for s, i, w in f), (item, word)
+
+
+def test_cables_spares_and_removed():
+    def full(d):
+        for r in d.values():
+            if r["multicable"] == "MC-101":
+                r["multicable_type"] = "14 pair, screened"
+    assert any(f["severity"] == "Warning" and "spare" in f["finding"] for f in hits(cable_run(full), "C23", "MC-101"))
+    r = cable_run(lambda d: d["FT-0101"].update(field_cable="W-NEW"))
+    assert hits(r, "C24", "W-FT-0101")[0]["severity"] == "Warning" and hits(r, "C24", "W-NEW")[0]["severity"] == "Info"
+
+
+def test_cables_wiring_sheets():
+    from vector import width
+    r = cable_run()
+    seen = {"JB": [], "TS": []}
+    for p, no, _, _ in cs.sheets(r):
+        box, words = [], [o[3] for o in p.ops if o[0] == "t"]
+        seen[no[:2]] += [w for w in words if w in {s["io_tag"] for s in r["io"]} and any(
+            o[0] == "t" and o[3] == w and o[5] for o in p.ops)]
+        for o in p.ops:
+            if o[0] == "t" and o[3]:
+                w = width(o[3], o[4], o[5])
+                a = o[1] - {"start": 0, "middle": w / 2, "end": w}[o[6]]
+                assert 10 <= a and a + w <= 410, o[3]
+                box.append((a, o[2] - 0.36 * o[4], a + w, o[2] + 0.36 * o[4], o[3]))
+        for i, a in enumerate(box):
+            for b in box[i + 1:]:
+                assert a[2] <= b[0] + 0.05 or b[2] <= a[0] + 0.05 or a[3] <= b[1] + 0.05 or b[3] <= a[1] + 0.05, (a[4], b[4])
+    assert set(seen["TS"]) == {s["io_tag"] for s in r["io"]}
+    assert set(seen["JB"]) == {d["io_tag"] for d in r["loops"]["data"] if d["jb_no"]}
+
+
+def test_cables_excel_round_trip():
+    r = cable_run()
+    with tempfile.TemporaryDirectory() as d:
+        t.save(r, d)
+        a = [{k: str(v) for k, v in c.items()} for c in r["cables"]["rows"]]
+        assert cs.read(os.path.join(d, "cable_schedule.xlsx")) == a
+        assert open(os.path.join(d, "wiring_diagrams.pdf"), "rb").read(5) == b"%PDF-"
+
+
 SOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "solenoid-graph.json")          # a made-up sheet with habits of real EPC drawings
 
 
@@ -674,13 +772,80 @@ def test_project_logic_letters():
     assert "logic_letters" in hits(r, "C15", "E-501")[0]["finding"]
     cfg = t.load_config()
     cfg["logic_letters"]["trip"].append("E")
-    r = t.convert([SOL], cfg=cfg, cause_effect=True, loops=True)
+    r = t.convert([SOL], cfg=cfg, cause_effect=True, loops=True, cables=True)
     rel = {(x["cause"], x["effect"]): x for x in r["cause_effect"]["relations"]}
     assert rel["LSLL-501", "XV-501"]["action"] == "CL" and rel["LSLL-501", "XV-501"]["output_signal"] == "XY-501"
     assert rel["LSLL-501", "P-501"]["action"] == "OFF" and ("HS-501", "XV-501") in rel
     assert not [f for f in r["findings"] if f["check"] == "C15" and f["severity"] == "Error"]
     wired = [s["io_tag"] for x in r["loops"]["loops"] for s in x["signals"]]
     assert sorted(wired) == sorted(s["io_tag"] for s in r["io"])
+
+
+MOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "motor-graph.json")        # made up
+
+
+def test_outputs_with_tags_of_their_own():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "own-tags-graph.json")     # made up
+    cfg = t.load_config()
+    assert "logic_letters" in hits(t.convert([p], cfg=cfg, cause_effect=True), "C15", "UX-8")[0]["finding"]
+    cfg["logic_letters"]["trip"].append("UX")
+    r = t.convert([p], cfg=cfg, cause_effect=True, loops=True)
+    io = {s["io_tag"]: s for s in r["io"]}
+    assert io["PY-7"]["signal_type"] == "AO" and io["PY-7"]["system"] == "BPCS" and "PV-7" not in io
+    assert (io["PY-7"]["from"], io["PY-7"]["to"]) == ("BPCS", "Field") and (io["PT-7"]["from"], io["PT-7"]["to"]) == ("Field", "BPCS")
+    assert io["MXS-8"]["signal_type"] == io["UA-8"]["signal_type"] == "DO" and io["MXS-8"]["system"] == "SIS"
+    assert "P-8-TRIP" not in io and "P-8-RUN" in io and io["P-8-RUN"]["from"] == "MCC"
+    rel = {(x["cause"], x["effect"]): x for x in r["cause_effect"]["relations"]}
+    assert rel["LSLL-8", "P-8"]["action"] == "OFF" and rel["LSLL-8", "P-8"]["output_signal"] == "MXS-8"
+    assert sorted(s["io_tag"] for x in r["loops"]["loops"] for s in x["signals"]) == sorted(io)
+
+
+def test_io_list_carries_range_and_limits():
+    r = t.convert(COL, FILLED)
+    s = next(x for x in r["io"] if x["io_tag"] == "FT-0101")
+    i = next(x for x in r["index"] if x["tag"] == "FT-0101")
+    for c in ("range_min", "range_max", "range_units", "service_description", "pid_drawing", *t.ALARMS):
+        assert s[c] == i[c], c
+    assert not [x for x in r["io"] if x["direction"] == "Output" and x["range_max"]]
+
+
+def test_unnumbered_diamond_is_a_junction():
+    node = lambda i, tag, loc: {"id": i, "type": "Instrument", "tag": tag, "attributes": {"location": loc}, "provenance": [{"page": 1}]}
+    for name in ("", "I"):                               # two pumps, two diamonds that carry no number
+        g = {"format": "pid-graph/1", "sheets": [{"page": 1, "number": "X"}], "nodes": [], "edges": []}
+        for n in "12":
+            g["nodes"] += [{"id": "PU-" + n, "type": "Equipment", "kind": "pump", "tag": "PU-" + n, "provenance": [{"page": 1}]},
+                           node("I" + n, name, "plc"), node("XC-" + n, "XC-" + n, "plc"), node("HS-" + n, "HS-" + n, "field"),
+                           node("SC-" + n, "SC-" + n, "field")]
+            g["edges"] += [{"type": "SIGNAL_TO", "source": a + n, "target": b + n} for a, b in
+                           (("XC-", "I"), ("I", "XC-"), ("HS-", "I"), ("I", "SC-"), ("SC-", "PU-"))]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "g.json")
+            with open(p, "w") as fh:
+                json.dump(g, fh)
+            r = t.convert([p], loops=True)
+        io = {s["io_tag"]: (s["signal_type"], s["system"]) for s in r["io"]}
+        assert io["SC-1"] == ("AO", "BPCS") and io["HS-1"] == ("DI", "BPCS")
+        assert not [x for x in r["index"] if x["tag"] == "I"] and len(r["index"]) == 8
+        assert not [x for x in r["loops"]["loops"] if {"SC-1", "SC-2"} <= {s["io_tag"] for s in x["signals"]}], "pumps stay apart"
+
+
+def test_loop_number_can_start_with_a_letter():
+    assert t.split_tag("HS-R11") == ("HS", "R11") and t.split_tag("30-PI-A1") == ("PI", "A1")
+    assert t.split_tag("FT-101A") == ("FT", "101A") and t.split_tag("LSHH0111") == ("LSHH", "0111")
+    assert t.split_tag("SEA CAN") == ("", "") and t.split_tag("LT") == ("LT", "")
+
+
+def test_motor_signals_follow_what_is_drawn():
+    r = t.convert([MOT], loops=True)
+    io = {s["io_tag"]: s["signal_type"] for s in r["io"]}
+    of = lambda m: sorted(k[len(m) + 1:] for k in io if k.startswith(m + "-"))
+    assert of("PU-7") == ["START", "STOP"] and io["YS-7A"] == io["YS-7B"] == "DI", "run and fault have tags of their own"
+    assert io["SC-7"] == "AO"
+    assert of("P-601A") == ["FLT", "START", "STOP"], "one status drawn: the other one stays"
+    assert of("P-601B") == ["FLT", "RUN", "SPEED", "START", "STOP"], "the status of pump A is not that of pump B"
+    assert io["P-601B-SPEED"] == "AO"
+    assert not [k for k in io if "-9" in k], "a local switch wired to its motor is no PLC signal"
 
 
 if __name__ == "__main__":

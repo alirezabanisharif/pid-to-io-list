@@ -50,12 +50,16 @@ INDEX_HEAD = [
     ("", [("remarks", "Remarks", 28, 0)])]
 IO_HEAD = [
     ("SIGNAL", [("io_tag", "I/O tag", 18, 0), ("instrument_tag", "Instrument tag", 15, 0),
-                ("loop_number", "Loop no.", 8, 1), ("signal_type", "Type", 6, 1),
-                ("signal_spec", "Signal specification", 30, 0), ("direction", "Direction", 9, 1)]),
+                ("loop_number", "Loop no.", 8, 1), ("service_description", "Service", 38, 0),
+                ("pid_drawing", "P&ID no.", 21, 0), ("from", "From", 9, 1), ("to", "To", 9, 1),
+                ("signal_type", "Type", 6, 1),
+                ("signal_spec", "Signal specification", 28, 0), ("direction", "Direction", 9, 1)]),
     ("SYSTEM", [("system", "System", 9, 1), ("is_circuit", "IS / non-IS", 9, 1),
                 ("fail_or_normal_state", "Fail / normal state", 10, 1), ("redundancy", "Voting", 8, 1)]),
-    ("ALARM", [("alarm_priority", "Priority", 10, 1), ("alarm_class", "Class", 11, 1)]),
-    ("I/O ASSIGNMENT (LATER ISSUE)", [("cabinet", "Cabinet", 9, 1), ("rack", "Rack", 6, 1),
+    ("RANGE", [("range_min", "Min", 7, 2), ("range_max", "Max", 7, 2), ("range_units", "Unit", 7, 1)]),
+    ("ALARM AND TRIP", [("alarm_LL", "LL", 6, 1), ("alarm_L", "L", 6, 1), ("alarm_H", "H", 6, 1), ("alarm_HH", "HH", 6, 1),
+               ("alarm_priority", "Priority", 10, 1), ("alarm_class", "Class", 11, 1)]),
+    ("I/O ASSIGNMENT (LATER ISSUE)", [("cabinet", "Cabinet", 14, 1), ("rack", "Rack", 6, 1),
                                       ("slot", "Slot", 6, 1), ("channel", "Channel", 8, 1),
                                       ("cable_no", "Cable no.", 12, 0)]),
     ("", [("remarks", "Remarks", 30, 0)])]
@@ -393,7 +397,7 @@ def summary_sheet(wb, doc, number, summary, pct):
     page(ws, doc, number)
 
 
-def write(res, index_path, io_path, pid_owned, drafted, checks, assignment_path=None, ce_path=None, loop_path=None):
+def write(res, index_path, io_path, pid_owned, drafted, checks, assignment_path=None, ce_path=None, loop_path=None, cable_path=None):
     doc = res["cfg"]["document"]
     ino, iono = doc["index_number"], doc["io_list_number"]
     owner = dict({k: PID for k in list(pid_owned) + ["tag"]}, **{k: DRAFT for k in drafted})
@@ -425,3 +429,6 @@ def write(res, index_path, io_path, pid_owned, drafted, checks, assignment_path=
     if res.get("loops") and loop_path:
         import loop_diagram
         loop_diagram.write_xlsx(res, loop_path, drawings)
+    if res.get("cables") and cable_path:
+        import cable_schedule
+        cable_schedule.write_xlsx(res, cable_path, drawings)

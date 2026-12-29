@@ -26,7 +26,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "1.6.0"
+VERSION = "1.7.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 INDEX_COLS = [
@@ -39,8 +39,10 @@ INDEX_COLS = [
     "io_signals", "signal_spec", "fail_or_normal_state", "redundancy", "alarm_priority", "alarm_class",
     "also_used_by", "sharing_justification", "remarks"]
 IO_COLS = [
-    "io_tag", "instrument_tag", "loop_number", "signal_type", "signal_spec", "direction",
-    "system", "is_circuit", "fail_or_normal_state", "redundancy", "alarm_priority",
+    "io_tag", "instrument_tag", "loop_number", "service_description", "pid_drawing", "from", "to",
+    "signal_type", "signal_spec", "direction",
+    "system", "is_circuit", "fail_or_normal_state", "redundancy",
+    "range_min", "range_max", "range_units", "alarm_LL", "alarm_L", "alarm_H", "alarm_HH", "alarm_priority",
     "alarm_class", "cabinet", "rack", "slot", "channel", "cable_no", "remarks"]
 SUMMARY_COLS = ["system", "signal_type", "is_circuit", "used", "spare", "total"]
 
@@ -79,6 +81,8 @@ def split_tag(tag):
     """'30-LSHH-0111A' -> ('LSHH', '0111A'); ('', '') if it is no instrument tag;
     letters without a number give an empty loop number (check C1)."""
     m = re.match(r"^(?:\d+-)?([A-Z]{1,5})(?:[-_ ]?(\d+[A-Z0-9-]*))?$", str(tag or "").strip())
+    if not m:                                           # a loop that starts with a letter: HS-R11, PI-A1
+        m = re.match(r"^(?:\d+-)?([A-Z]{1,5})[-_ ]([A-Z]{1,2}\d+[A-Z0-9-]*)$", str(tag or "").strip())
     return (m.group(1), m.group(2) or "") if m else ("", "")
 
 
@@ -101,7 +105,7 @@ def role(func, kind, loc):
         return kind
     if loc in SOFTWARE:
         return "software"
-    _, f = letters(func)
+    mv, f = letters(func)
     if "S" in f:
         return "switch"
     if "T" in f:
@@ -110,6 +114,8 @@ def role(func, kind, loc):
         return "relay"
     if f.endswith("E"):
         return "element"
+    if mv == "S" and f in ("C", "IC"):
+        return "speed"
     if "C" in f:
         return "local_controller"
     if any(c in f for c in "IGLWRO"):
@@ -211,7 +217,7 @@ def read_graph(g, S, src):
     locs = {"field": "Field", "dcs": "DCS", "plc": "PLC", "sis": "SIS", "local": "Local panel",
             "behind": "Main panel (behind)", "panel": "Main panel"}
     label = lambda i: (N[i].get("tag") or N[i].get("name") or "") if i in N else ""
-    on = {}
+    on, joints = {}, set()
     for e in g["edges"]:
         if e["type"] == "MEASURES":
             on[e["source"]] = e["target"]
@@ -231,6 +237,9 @@ def read_graph(g, S, src):
         at = n.get("attributes") or {}
         if n["type"] == "Instrument" or (n["type"] == "Component" and n.get("kind") in kinds):
             kind = "instrument" if n["type"] == "Instrument" else kinds[n["kind"]]
+            if n["type"] == "Instrument" and (not n.get("tag") or n["tag"].strip().upper() == "I"):
+                joints.add(i)                           # interconnect or unnumbered interlock diamond
+                continue
             if not n.get("tag"):
                 S.note("Warning", "(no tag)", f"{n.get('kind')} {i} has no tag: not in the index")
                 continue
@@ -244,13 +253,20 @@ def read_graph(g, S, src):
                   at=(N.get(t, {}).get("name") or "") if N.get(t, {}).get("type") == "Equipment" else "",
                   alarms="/".join(al) if isinstance(al, list) else al,
                   extra=", ".join(str(at[k]) for k in ("set", "size", "case") if at.get(k)), **base(n))
-    for e in g["edges"]:
-        if e["type"] == "SIGNAL_TO":
-            for i in (e["source"], e["target"]):
-                n = N[i]
-                if n["type"] == "Equipment" and (src, i) not in S.dev:
-                    S.add((src, i), tag=n["tag"], kind="motor", on=n["tag"], at=n.get("name") or "", **base(n))
-            S.sig.append(((src, e["source"]), (src, e["target"])))
+    lines = [(e["source"], e["target"]) for e in g["edges"] if e["type"] == "SIGNAL_TO"]
+    if any(j in ab for ab in lines for j in joints):    # a joint has no number, so it is no device: join what it joins
+        S.note("Warning", "(no number)", f"{len(joints)} signal symbol(s) without a number: read as a junction of the signals. "
+               "If it is an interlock, number it on the P&ID so that it gets its own row and its cause and effect")
+    for j in joints:
+        a, b = [x for x, y in lines if y == j and x != j], [y for x, y in lines if x == j and y != j]
+        lines = [(x, y) for x, y in lines if j not in (x, y)]
+        lines += [(x, y) for x in dict.fromkeys(a) for y in dict.fromkeys(b) if x != y and (x, y) not in lines]
+    for a, b in lines:
+        for i in (a, b):
+            n = N[i]
+            if n["type"] == "Equipment" and (src, i) not in S.dev:
+                S.add((src, i), tag=n["tag"], kind="motor", on=n["tag"], at=n.get("name") or "", **base(n))
+        S.sig.append(((src, a), (src, b)))
     for i, n in N.items():
         if n["type"] == "Equipment" and (src, i) not in S.dev and re.search(
                 "pump|compressor|blower|fan|agitator", n.get("kind") or ""):
@@ -327,6 +343,28 @@ def build_index(S, cfg):
             todo += out[j]
         return False
 
+    def network(i):
+        """Everything the drawn signals join to i, in either direction."""
+        seen, todo = {i}, [i]
+        while todo:
+            for j in (out[todo[-1]] | inn[todo.pop()]) - seen:
+                seen.add(j)
+                todo.append(j)
+        return seen
+
+    def local(i):
+        """Signals are drawn, but they never meet a control system: hard-wired start/stop, no I/O."""
+        net = network(i)
+        return len(net) > 1 and any(D[j]["kind"] == "motor" for j in net) and not any(soft(j) for j in net)
+
+    def status_of(i):
+        """Run and fault contacts of motor i that the P&ID draws with tags of their own (YS, XS, ...)."""
+        hit = {j for j in network(i) if not soft(j) and D[j]["kind"] == "instrument" and D[j]["func"][:1] in "XY"
+               and "S" in D[j]["func"][1:]}
+        m = re.search(r"(\d+)([A-Z]?)$", D[i]["tag"])          # PU-1 takes 1, 1A and 1B; P-101A takes 101A and 101A1 only
+        return {j for j in hit if m and re.fullmatch(
+            f"0*{int(m.group(1))}{m.group(2) + r'[0-9]?' if m.group(2) else '[A-Z]?'}", D[j]["loop"])}
+
     sys_of = lambda i: "SIS" if D[i]["loc"] == "SIS" else "BPCS"
     controls = lambda i: "C" in letters(D[i]["func"])[1] or reaches_final(i)
     tags = lambda s: ", ".join(sorted(D[j]["tag"] for j in s))
@@ -338,7 +376,17 @@ def build_index(S, cfg):
         mv, fn = letters(d["func"])
         ro = role(d["func"], d["kind"], d["loc"])
         rem, sigs, system, also = [], "", "", ""
-        near = shared(i, inn if final(i) else out)
+        if ro == "speed" and not any(D[j]["kind"] == "motor" for j in out[i]):
+            ro = "local_controller"
+        gets, gives = any(soft(j) for j in inn[i]), {D[j]["kind"] for j in out[i]}
+        if ro == "relay" and "control_valve" in gives:
+            ro = "converter"                            # I/P converter with its own tag: it takes the AO of the valve
+        elif ro == "switch" and gets and "motor" in gives:
+            ro = "contact"                              # output contact to the starter (MXS, XSD), not a sensor
+        elif d["kind"] == "instrument" and not soft(i) and gets and not out[i] and re.search(
+                "A|L$", letters(d["func"])[1]) and ro not in ("transmitter", "element"):
+            ro = "annunciator"                          # lamp or horn driven by the system
+        near = shared(i, inn if final(i) or ro in ("speed", "converter", "contact", "annunciator") else out)
         sis = {j for j in near if sys_of(j) == "SIS"}
         bpcs = near - sis
         if ro == "software":
@@ -351,11 +399,30 @@ def build_index(S, cfg):
             sigs = cfg["signals"]["motor"] + (f"; {cfg['signals']['motor_trip']}" if sis else "")
             if sis:
                 rem.append(f"tripped by {tags(sis)}")
+            if any(soft(j) and role(D[j]["func"], D[j]["kind"], "Field") == "speed" for j in inn[i]):
+                sigs += f"; {cfg['signals']['motor_speed']}"
+            cut = {j for j in inn[i] if D[j]["kind"] == "instrument" and not soft(j) and any(D[k]["loc"] == "SIS" for k in inn[j])
+                   and "S" in letters(D[j]["func"])[1]}
+            if cut:                                     # the trip contact has a tag of its own
+                sigs = "; ".join(p for p in sigs.split("; ") if not p.startswith("TRIP"))
+                rem.append(f"trip contact {tags(cut)}")
+            own = status_of(i)
+            if own:                                     # drawn with their own tags: not counted again
+                drop = ("RUN", "FLT")[:len(own)]
+                sigs = "; ".join(p for p in sigs.split("; ") if p.split(":")[0].strip() not in drop)
+                rem.append(f"status {tags(own)}")
+            if local(i):
+                sigs = ""
+                rem.append("local start/stop only, no control system on the P&ID")
+                S.note("Info", d["tag"], "hard-wired to its local switches, no signal to a control system drawn: no I/O generated")
         elif ro in ("relief", "regulator"):
             rem.append(d["extra"] or "self-acting, no signal")
         else:
             system = "SIS" if sis else "BPCS" if bpcs else ""
             sigs = cfg["signals"].get(ro, "")
+            if sigs and local(i):
+                sigs = ""
+                rem.append("hard-wired, no control system on the P&ID")
             if sis and any(controls(j) for j in bpcs):
                 also = "BPCS"
                 rem.append(f"SIS: {tags(sis)}; BPCS: {tags(j for j in bpcs if controls(j))}")
@@ -373,6 +440,11 @@ def build_index(S, cfg):
                     parts = [p for p in parts if not p.split(":")[-1].strip().startswith("DI")]
                     rem.append(f"position switches {tags(zs)}")
                 sigs = "; ".join(parts)
+            conv = {j for j in inn[i] if not soft(j) and D[j]["kind"] == "instrument"
+                    and role(D[j]["func"], D[j]["kind"], D[j]["loc"]) == "relay"} if ro == "control_valve" else set()
+            if conv:
+                sigs = ""
+                rem.append(f"converter {tags(conv)}")
             if ro == "element" and near:
                 sigs = cfg["signals"]["transmitter"]
                 rem.append("sensor wired direct: confirm RTD/TC input type")
@@ -391,7 +463,8 @@ def build_index(S, cfg):
                      "motor": "Motor (MCC interface)", "software": f"{d['loc']} function",
                      "transmitter": f"{what} transmitter", "switch": f"{what} switch",
                      "indicator": f"{what} {'gauge glass' if fn == 'G' and mv == 'L' else 'indicator'}",
-                     "relay": "Relay / converter", "solenoid": "Solenoid valve", "element": f"{what} element"}.get(ro, "")
+                     "speed": "Speed control station", "converter": "I/P converter", "contact": "Output contact to the starter",
+                     "annunciator": "Alarm or lamp on the panel", "relay": "Relay / converter", "solenoid": "Solenoid valve", "element": f"{what} element"}.get(ro, "")
         if ro == "software" and d["func"] == "I":
             kind_name = f"Interlock ({d['loc']} logic)"
         at = f"{d['at']} ({d['on']})" if d["at"] and d["at"] != d["on"] and d["on"] not in d["at"] \
@@ -506,9 +579,13 @@ def build_io(index, cfg):
         motor = str(r["instrument_type"]).lower().startswith("motor (")
         for suffix, typ, system in sigs:
             out = SIGNAL_TYPES[typ] == "Output"
+            here, there = "MCC" if motor else r["location"], system or r["system"]
+            own = {} if suffix or out else {c: r[c] for c in ("range_min", "range_max", "range_units", *ALARMS)}
             rows.append(dict(dict.fromkeys(IO_COLS, ""), **{
                 "io_tag": f"{r['tag']}-{suffix}" if suffix else r["tag"],
                 "instrument_tag": r["tag"], "loop_number": r["loop_number"], "signal_type": typ,
+                "service_description": r["service_description"], "pid_drawing": r["pid_drawing"],
+                "from": there if out else here, "to": here if out else there, **own,
                 "signal_spec": r["signal_spec"] if not suffix and not blank(r["signal_spec"])
                 else cfg["signal_spec"]["motor " + typ if motor else typ],
                 "direction": SIGNAL_TYPES[typ], "system": system or r["system"],
@@ -720,9 +797,10 @@ def load_config(path=None):
 
 
 def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignment=None,
-            cause_effect=False, loops=False):
+            cause_effect=False, loops=False, cables=False):
     """cause_effect: True for a matrix from the P&ID, or the path of the last issue to carry forward.
     loops: True for loop diagrams, or the path of the edited loop data.
+    cables: True for the cable schedule and wiring diagrams, or the path of the edited schedule.
     hardware: settings of io_assignment.load_hardware(); with it the signals get their channels.
     assignment: register of the last issue, whose positions are kept."""
     cfg = copy.deepcopy(cfg or load_config())
@@ -744,7 +822,7 @@ def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignmen
     io, bad = build_io(index, cfg)
     summary = build_summary(io, cfg)
     res = {"index": index, "io": io, "summary": summary, "notes": S.notes, "cfg": cfg, "log": log,
-           "findings": run_checks(index, io, summary, bad, cfg, clashes), "assignment": None, "cause_effect": None, "loops": None, "checks": dict(CHECKS)}
+           "findings": run_checks(index, io, summary, bad, cfg, clashes), "assignment": None, "cause_effect": None, "loops": None, "cables": None, "checks": dict(CHECKS)}
     more = []
     if hardware:
         import io_assignment
@@ -758,13 +836,20 @@ def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignmen
         res["cause_effect"], f = ce.build(S, index, io, last, bool(pids))
         more += f
         res["checks"].update(ce.CHECKS)
-    if loops:
+    if loops or cables:
         import loop_diagram as ld
         if not pids:
             raise SystemExit("loop diagrams need the P&ID JSON: it says how the functions of a loop are linked")
         res["loops"], f = ld.build(S, index, io, loops if isinstance(loops, str) else None)
         more += f
         res["checks"].update(ld.CHECKS)
+        for d in res["loops"]["data"]:
+            next(s for s in io if s["_wire"] is d)["cable_no"] = d["field_cable"]
+    if cables:
+        import cable_schedule as cs
+        res["cables"], f = cs.build(res["loops"], cfg, cables if isinstance(cables, str) else None)
+        more += f
+        res["checks"].update(cs.CHECKS)
     if more:
         sev = {"Error": 0, "Warning": 1, "Info": 2}
         res["findings"] += [dict(zip(("check", "severity", "item", "finding"), f)) for f in more]
@@ -790,6 +875,9 @@ def save(res, out):
     if res["loops"]:
         import loop_diagram
         loop_diagram.save(res, out, [])
+    if res["cables"]:
+        import cable_schedule
+        cable_schedule.save(res, out)
     try:
         import openpyxl  # noqa: F401
     except ImportError:
@@ -797,7 +885,7 @@ def save(res, out):
         return
     import epc_workbook
     epc_workbook.write(res, p("instrument_index.xlsx"), p("io_list.xlsx"), PID_OWNED, DRAFTED, res["checks"],
-                       p("io_assignment.xlsx"), p("cause_effect.xlsx"), p("loop_data.xlsx"))
+                       p("io_assignment.xlsx"), p("cause_effect.xlsx"), p("loop_data.xlsx"), p("cable_schedule.xlsx"))
 
 
 def main(argv=None):
@@ -814,6 +902,8 @@ def main(argv=None):
                     help="cause and effect matrix; give the edited last issue (.xlsx or .csv) to carry it forward")
     ap.add_argument("--loops", nargs="?", const=True, default=False, metavar="LAST",
                     help="loop diagrams (PDF, SVG); give the edited loop data (.xlsx or .csv) to draw and keep it")
+    ap.add_argument("--cables", nargs="?", const=True, default=False, metavar="LAST",
+                    help="cable schedule and wiring diagrams from the loop data; give the edited schedule to keep it")
     ap.add_argument("--out", default="out", help="output folder (default: out)")
     ap.add_argument("--strict", action="store_true", help="exit code 1 when a check gives an error")
     a = ap.parse_args(argv)
@@ -823,7 +913,7 @@ def main(argv=None):
     if a.assign or a.hardware or a.assignment:
         import io_assignment
         hw = io_assignment.load_hardware(a.hardware)
-    res = convert(a.pid, a.index, load_config(a.config), a.datasheets, hw, a.assignment, a.cause_effect, a.loops)
+    res = convert(a.pid, a.index, load_config(a.config), a.datasheets, hw, a.assignment, a.cause_effect, a.loops, a.cables)
     save(res, a.out)
     n = Counter(f["severity"] for f in res["findings"])
     print(f"{len(res['index'])} index rows, {len(res['io'])} I/O signals, "

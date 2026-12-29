@@ -1,7 +1,7 @@
 # Instrument Index and I/O List: data model (v1.2)
 
 Scope of v1: **P&ID (JSON) → Instrument Index → I/O List**, with Excel/CSV export and I/O counts by signal type and system.
-I/O assignment and cabinet sizing: `IO_ASSIGNMENT.md`. Cause and effect matrix: `CAUSE_EFFECT.md`. Loop diagrams: `LOOP_DIAGRAMS.md`. Later: cable schedule, C&E and SIF list (v3).
+I/O assignment and cabinet sizing: `IO_ASSIGNMENT.md`. Cause and effect matrix: `CAUSE_EFFECT.md`. Loop diagrams: `LOOP_DIAGRAMS.md`. Cables and wiring: `CABLES.md`. Later: C&E and SIF list (v3).
 
 Rules below are written in our own words with the clause they come from. Do not copy standard text or tables into this repo.
 
@@ -64,6 +64,8 @@ functions (DCS / PLC / SIS bubbles). A shared function has no wiring, so it gets
 |---|---|
 | `io_tag` | Signal tag. Same as instrument tag, or with suffix for multiple signals (XV-201-ZSO) |
 | `instrument_tag`, `loop_number` | Link back to the Index |
+| `service_description`, `pid_drawing` | Copied from the Index |
+| `from`, `to` | Field, local panel, main panel or MCC, and the system; turned round for outputs |
 | `signal_type` | AI / AO / DI / DO (later: RTD, TC, pulse, fieldbus) |
 | `signal_spec` | 4-20 mA HART, 24 VDC, dry contact... |
 | `direction` | Input / Output |
@@ -71,9 +73,10 @@ functions (DCS / PLC / SIS bubbles). A shared function has no wiring, so it gets
 | `is_circuit` | IS / non-IS |
 | `fail_or_normal_state` | NO/NC for contacts; energized or de-energized in normal operation |
 | `redundancy` | 1oo1, 1oo2, 2oo3 (SIS) |
+| `range_min`, `range_max`, `range_units`, `alarm_LL` to `alarm_HH` | Copied from the Index, on the main input signal only |
 | `alarm_priority`, `alarm_class` | From the alarm rationalization (ISA-18.2) |
 | `cabinet`, `rack`, `slot`, `channel` | Filled by the I/O assignment (`--assign`), else empty |
-| `cable_no` | Empty. Reserved for the cable schedule |
+| `cable_no` | Field cable from the loop data (`--loops`), else empty |
 
 ### Default signal mapping from the tag (editable per project)
 
@@ -87,6 +90,13 @@ functions (DCS / PLC / SIS bubbles). A shared function has no wiring, so it gets
 | Solenoid valve with its own tag | 1 × DO; the valve it drives then gets no DO of its own |
 | Position switch with its own tag on a valve | 1 × DI; the valve then gets no ZSO / ZSC of its own |
 | Motor (pump, fan) via MCC | DI run status, DI fault, DO start, DO stop (per electrical interface spec), plus a separate SIS trip DO when an SIS function acts on the motor |
+| Run or fault contact drawn with its own tag (YS, XS) | 1 × DI; the motor then loses the default RUN / FLT |
+| Speed control station (SC, SIC) on a motor | 1 × AO; a DCS or PLC speed function adds SPEED (AO) to the motor |
+| Motor and local switch without a control system on the drawing | **No I/O**: hard-wired |
+| Signal diamond without a number (interconnect) | **No row**: a junction, the signals run through it. Reported as a warning |
+| I/P converter with its own tag (PY, FY) before a control valve | 1 × AO; the valve then gets no AO of its own |
+| Output contact to the starter with its own tag (MXS, XSD) | 1 × DO; the motor then loses the default TRIP |
+| Lamp or horn on a panel, driven by the system (UA, XA, XL) | 1 × DO |
 | Indicator only (PI, TI gauges) | **No I/O**: local instrument |
 
 ### System (BPCS or SIS)
@@ -124,7 +134,7 @@ Data sheets fill blank and TBD fields only and never overwrite the index: see [D
 - **SIL determination**: risk assessment (HAZOP/LOPA). The tool only records it.
 - **Hazardous area classification**: an input from the area classification study.
 - **Final I/O assignment and cabinet layout**: `--assign` gives a preliminary one, to be reviewed by the I&C engineer and the system vendor.
-- **Cable schedule**: later.
+- **Cable sizing and routing**: lengths and sizes in the cable schedule are inputs.
 
 ## Reference library used
 

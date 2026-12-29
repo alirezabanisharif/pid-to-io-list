@@ -1,36 +1,36 @@
-﻿io_tag,instrument_tag,loop_number,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
-FT-0101,FT-0101,0101,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
-FV-0101,FV-0101,0101,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,
-TT-0102,TT-0102,0102,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
-TV-0102,TV-0102,0102,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,
-PT-0103,PT-0103,0103,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
-LT-0104,LT-0104,0104,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
-LV-0104,LV-0104,0104,AO,4-20 mA HART,Output,BPCS,TBD,FO,1oo1,,,,,,,,
-LT-0105,LT-0105,0105,AI,4-20 mA HART,Input,SIS,TBD,,,,,,,,,,SIS: LSLL-0105
-PT-0201,PT-0201,0201,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
-PV-0201,PV-0201,0201,AO,4-20 mA HART,Output,BPCS,TBD,FO,1oo1,,,,,,,,
-FT-0202,FT-0202,0202,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
-FV-0202,FV-0202,0202,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,
-LT-0203,LT-0203,0203,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
-LV-0203,LV-0203,0203,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,
-LT-0204,LT-0204,0204,AI,4-20 mA HART,Input,SIS,TBD,,,,,,,,,,SIS: LSLL-0204
-P-101A-RUN,P-101A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
-P-101A-FLT,P-101A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
-P-101A-START,P-101A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
-P-101A-STOP,P-101A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
-P-101A-TRIP,P-101A,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,,,,,,tripped by I-0205
-P-101B-RUN,P-101B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
-P-101B-FLT,P-101B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
-P-101B-START,P-101B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
-P-101B-STOP,P-101B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
-P-101B-TRIP,P-101B,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,,,,,,tripped by I-0205
-P-102A-RUN,P-102A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
-P-102A-FLT,P-102A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
-P-102A-START,P-102A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
-P-102A-STOP,P-102A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
-P-102A-TRIP,P-102A,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,,,,,,tripped by I-0106
-P-102B-RUN,P-102B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
-P-102B-FLT,P-102B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,
-P-102B-START,P-102B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
-P-102B-STOP,P-102B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,
-P-102B-TRIP,P-102B,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,,,,,,tripped by I-0106
+﻿io_tag,instrument_tag,loop_number,service_description,pid_drawing,from,to,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,range_min,range_max,range_units,alarm_LL,alarm_L,alarm_H,alarm_HH,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
+FT-0101,FT-0101,0101,"Flow, line 4""-P-10100-A1-N",10-DD-01-PR-PID-0001,Field,BPCS,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,,,,,,,,
+FV-0101,FV-0101,0101,"Flow control valve, line 4""-P-10100-A1-N",10-DD-01-PR-PID-0001,BPCS,Field,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,,,,,,,,
+TT-0102,TT-0102,0102,"Temperature, Ethanol column (C-101)",10-DD-01-PR-PID-0001,Field,BPCS,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,,,,,,,,
+TV-0102,TV-0102,0102,"Temperature control valve, line 4""-LPS-10120-A1-H",10-DD-01-PR-PID-0001,BPCS,Field,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,,,,,,,,
+PT-0103,PT-0103,0103,"Pressure, line 12""-P-10101-A1-H",10-DD-01-PR-PID-0001,Field,BPCS,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,,,,,,,,
+LT-0104,LT-0104,0104,"Level, Ethanol column (C-101)",10-DD-01-PR-PID-0001,Field,BPCS,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,TBD,TBD,,,,,,,,,
+LV-0104,LV-0104,0104,"Level control valve, line 3""-P-10114-A1-N",10-DD-01-PR-PID-0001,BPCS,Field,AO,4-20 mA HART,Output,BPCS,TBD,FO,1oo1,,,,,,,,,,,,,,,
+LT-0105,LT-0105,0105,"Level, Ethanol column (C-101)",10-DD-01-PR-PID-0001,Field,SIS,AI,4-20 mA HART,Input,SIS,TBD,,,,,,TBD,,,,,,,,,,,SIS: LSLL-0105
+PT-0201,PT-0201,0201,"Pressure, line 2""-P-10103-A1-N",10-DD-01-PR-PID-0002,Field,BPCS,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,,,,,,,,
+PV-0201,PV-0201,0201,"Pressure control valve, line 2""-P-10103-A1-N",10-DD-01-PR-PID-0002,BPCS,Field,AO,4-20 mA HART,Output,BPCS,TBD,FO,1oo1,,,,,,,,,,,,,,,
+FT-0202,FT-0202,0202,"Flow, line 3""-P-10110-A1-N",10-DD-01-PR-PID-0002,Field,BPCS,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,,,,,,,,
+FV-0202,FV-0202,0202,"Flow control valve, line 3""-P-10110-A1-N",10-DD-01-PR-PID-0002,BPCS,Field,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,,,,,,,,
+LT-0203,LT-0203,0203,"Level, Reflux drum (D-101)",10-DD-01-PR-PID-0002,Field,BPCS,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,TBD,TBD,,,,,,,,,
+LV-0203,LV-0203,0203,"Level control valve, line 2""-P-10111-A1-N",10-DD-01-PR-PID-0002,BPCS,Field,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,,,,,,,,
+LT-0204,LT-0204,0204,"Level, Reflux drum (D-101)",10-DD-01-PR-PID-0002,Field,SIS,AI,4-20 mA HART,Input,SIS,TBD,,,,,,TBD,,,,,,,,,,,SIS: LSLL-0204
+P-101A-RUN,P-101A,,"Motor, Reflux pumps P-101A/B",10-DD-01-PR-PID-0002,MCC,BPCS,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-101A-FLT,P-101A,,"Motor, Reflux pumps P-101A/B",10-DD-01-PR-PID-0002,MCC,BPCS,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-101A-START,P-101A,,"Motor, Reflux pumps P-101A/B",10-DD-01-PR-PID-0002,BPCS,MCC,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-101A-STOP,P-101A,,"Motor, Reflux pumps P-101A/B",10-DD-01-PR-PID-0002,BPCS,MCC,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-101A-TRIP,P-101A,,"Motor, Reflux pumps P-101A/B",10-DD-01-PR-PID-0002,SIS,MCC,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,,,,,,,,,,,,,tripped by I-0205
+P-101B-RUN,P-101B,,"Motor, Reflux pumps P-101A/B (P-101B)",10-DD-01-PR-PID-0002,MCC,BPCS,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-101B-FLT,P-101B,,"Motor, Reflux pumps P-101A/B (P-101B)",10-DD-01-PR-PID-0002,MCC,BPCS,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-101B-START,P-101B,,"Motor, Reflux pumps P-101A/B (P-101B)",10-DD-01-PR-PID-0002,BPCS,MCC,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-101B-STOP,P-101B,,"Motor, Reflux pumps P-101A/B (P-101B)",10-DD-01-PR-PID-0002,BPCS,MCC,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-101B-TRIP,P-101B,,"Motor, Reflux pumps P-101A/B (P-101B)",10-DD-01-PR-PID-0002,SIS,MCC,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,,,,,,,,,,,,,tripped by I-0205
+P-102A-RUN,P-102A,,"Motor, Bottoms pumps P-102A/B",10-DD-01-PR-PID-0001,MCC,BPCS,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-102A-FLT,P-102A,,"Motor, Bottoms pumps P-102A/B",10-DD-01-PR-PID-0001,MCC,BPCS,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-102A-START,P-102A,,"Motor, Bottoms pumps P-102A/B",10-DD-01-PR-PID-0001,BPCS,MCC,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-102A-STOP,P-102A,,"Motor, Bottoms pumps P-102A/B",10-DD-01-PR-PID-0001,BPCS,MCC,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-102A-TRIP,P-102A,,"Motor, Bottoms pumps P-102A/B",10-DD-01-PR-PID-0001,SIS,MCC,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,,,,,,,,,,,,,tripped by I-0106
+P-102B-RUN,P-102B,,"Motor, Bottoms pumps P-102A/B (P-102B)",10-DD-01-PR-PID-0001,MCC,BPCS,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-102B-FLT,P-102B,,"Motor, Bottoms pumps P-102A/B (P-102B)",10-DD-01-PR-PID-0001,MCC,BPCS,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-102B-START,P-102B,,"Motor, Bottoms pumps P-102A/B (P-102B)",10-DD-01-PR-PID-0001,BPCS,MCC,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-102B-STOP,P-102B,,"Motor, Bottoms pumps P-102A/B (P-102B)",10-DD-01-PR-PID-0001,BPCS,MCC,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,,,,,,,,,,,,,
+P-102B-TRIP,P-102B,,"Motor, Bottoms pumps P-102A/B (P-102B)",10-DD-01-PR-PID-0001,SIS,MCC,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,,,,,,,,,,,,,tripped by I-0106

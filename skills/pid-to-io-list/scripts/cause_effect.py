@@ -87,7 +87,7 @@ def draft(S, index, io):
     for i in D:
         if not soft(i):
             continue
-        if len(D[i]["func"]) == 1 and D[i]["loc"] != "DCS" and inn[i] and out[i] and not is_logic(D[i]["func"]):
+        if (len(D[i]["func"]) == 1 or re.fullmatch("U[A-Z]", D[i]["func"])) and D[i]["loc"] != "DCS" and inn[i] and out[i] and not is_logic(D[i]["func"]):
             F.append(("C15", "Warning", D[i]["tag"], f"'{D[i]['func']}' looks like a logic bubble: if it is one, "
                       "add the letter to logic_letters in the project file"))
         logic, tag = is_logic(D[i]["func"]), D[i]["tag"]

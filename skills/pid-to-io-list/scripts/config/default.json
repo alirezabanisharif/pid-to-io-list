@@ -6,6 +6,11 @@
     "onoff_valve": "DO; ZSO:DI; ZSC:DI",
     "motor": "RUN:DI; FLT:DI; START:DO; STOP:DO",
     "solenoid": "DO",
+  "speed": "AO",
+  "converter": "AO",
+  "contact": "DO",
+  "annunciator": "DO",
+  "motor_speed": "SPEED:AO",
   "motor_trip": "TRIP:DO@SIS"
   },
   "signal_spec": {
@@ -13,7 +18,8 @@
     "AO": "4-20 mA HART",
     "DI": "24 VDC, dry contact",
     "DO": "24 VDC",
-    "motor DI": "24 VDC, dry contact from MCC",
+    "motor AO": "4-20 mA",
+  "motor DI": "24 VDC, dry contact from MCC",
     "motor DO": "24 VDC, interposing relay in MCC"
   },
   "logic_letters": {
@@ -23,6 +29,10 @@
   "motor_system": "BPCS",
   "spare_percent": {
     "default": 20
+  },
+  "cables": {
+    "length_allowance_percent": 10,
+    "spare_pair_percent": 20
   },
   "document": {
     "company": "",
@@ -36,6 +46,8 @@
     "assignment_number": "",
     "cause_effect_number": "",
     "loop_diagram_number": "",
+    "cable_schedule_number": "",
+    "wiring_diagram_number": "",
     "revisions": []
   }
 }
