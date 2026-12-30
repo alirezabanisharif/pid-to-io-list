@@ -1,6 +1,6 @@
 # P&ID to Instrument Index and I/O List
 
-Turns the JSON of a P&ID, and the instrument data sheets if you have them, into an Instrument Index, an I/O List, a channel assignment with cabinet sizing, a cause and effect matrix, loop diagrams, and a check report. A tag drawn on the P&ID is never typed again.
+Turns the JSON of a P&ID, and the instrument data sheets if you have them, into an Instrument Index, an I/O List, a channel assignment with cabinet sizing, a cause and effect matrix, and a check report. A tag drawn on the P&ID is never typed again.
 
 ![A P&ID, the index rows and the I/O rows made from it](skills/pid-to-io-list/images/pid-to-lists.png)
 
@@ -63,16 +63,6 @@ The card sizes and cabinet dimensions are generic placeholders. Replace them wit
 
 After a P&ID revision your entries are kept, and a trip that is no longer drawn is reported as an error instead of vanishing.
 
-## A loop diagram for every loop
-
-`--loops` draws an A3 sheet per loop after ISA-5.4: field, junction box, marshalling, I/O cabinet and control functions, as PDF and editable SVG.
-
-![Loop diagram](skills/pid-to-io-list/images/loop-diagram.png)
-
-*Flow control loop of the ethanol column, with sample wiring data. [All sheets](skills/pid-to-io-list/examples/ethanol-column-assigned/loop_diagrams.pdf) · [Sheets before the wiring is filled in](skills/pid-to-io-list/examples/flare-ko-drum/loop_diagrams.pdf) · [Rules](skills/pid-to-io-list/LOOP_DIAGRAMS.md)*
-
-Terminals and cables are not on a P&ID, so the tool leaves them as orange boxes. Fill them in once in `loop_data.xlsx`; they are kept on the next run and checked for double use.
-
 ## Install in Claude
 
 **Claude.ai or the desktop app:** on this page choose Code, Download ZIP, and upload that zip on the "Upload a plugin" page. If the page says it finds no manifest, unzip it and zip the contents of the folder again, so that `.claude-plugin` sits at the top of the zip.
@@ -104,7 +94,6 @@ python3 scripts/pid_to_io.py sheet1_model.json sheet2_model.json --out out/
 | `io_summary.csv` | Counts by system, signal type and IS / non-IS, with spares |
 | `io_assignment.xlsx` / `.csv` | With `--assign`: cabinet layout, channel list with spares, cabinet sizing |
 | `cause_effect.xlsx` / `.csv` | With `--cause-effect`: matrix, list of relations, open items |
-| `loop_diagrams.pdf`, `loops/*.svg`, `loop_data.xlsx` | With `--loops`: the sheets and the wiring data behind them |
 | `check_report.md` | Findings of checks C1 to C21 and C30 to C32, each with its clause |
 
 ## Working with it
