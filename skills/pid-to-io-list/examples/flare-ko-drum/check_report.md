@@ -1,6 +1,6 @@
 # Check report
 
-pid_to_io.py 1.6.0. 18 index rows, 17 I/O signals: **4 errors, 35 warnings**.
+pid_to_io.py 1.6.1. 18 index rows, 17 I/O signals: **4 errors, 35 warnings**.
 
 ## Checks
 
@@ -15,6 +15,9 @@ pid_to_io.py 1.6.0. 18 index rows, 17 I/O signals: **4 errors, 35 warnings**.
 | C7 | Spare capacity per system and signal type | 0 | 0 | API RP 554:1995 2.4.5.9 (PLC), 2.5.2.9.1 (DCS); project specification overrides |
 | C8 | Every alarm set point has a priority and class | 0 | 3 | ANSI/ISA-18.2-2016 9.2.1 |
 | C9 | Data sheets and index agree | 0 | 0 | Project; data sheet forms per ISA-20-1981, ISA-TR20.00.01 |
+| C30 | A trip switch opens its circuit at the trip | 0 | 0 | Good practice: Kuphaldt, Electric Circuits IV, 6.5 |
+| C31 | Bus devices have a segment and the segment is not overloaded | 0 | 0 | Project; 32 per segment: SAMSON L454EN |
+| C32 | An emergency stop does not depend on the control system | 0 | 0 | Good practice: Bryan, Programmable Controllers, ch. 11 and 20 |
 | C10 | Every I/O signal has one channel | 0 | 0 | Project |
 | C11 | One system per rack; IS and non-IS on separate cards | 0 | 0 | IEC 61511-1:2003 11.2.4; IEC 60079-11 6.2.1 for the terminals |
 | C12 | Redundant and spare devices are not on one card | 0 | 0 | Common-mode failure of the input card: Instrument Engineers' Handbook (Liptak); IEC 61511-1:2003 9.5 |
@@ -37,15 +40,15 @@ pid_to_io.py 1.6.0. 18 index rows, 17 I/O signals: **4 errors, 35 warnings**.
 | Error | C5 | LT-0111 | sil_from_lopa missing: enter the value from the HAZOP/LOPA report |
 | Error | C5 | SDV-0110 | sil_from_lopa missing: enter the value from the HAZOP/LOPA report |
 | Warning | C3 | LG-0110 | blank: datasheet_no, installation_detail_no, location_plan_no |
-| Warning | C3 | LT-0110 | blank: datasheet_no, installation_detail_no, location_plan_no |
-| Warning | C3 | LT-0111 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | LT-0110 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
+| Warning | C3 | LT-0111 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C3 | PI-0112A | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PI-0112B | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PI-0113A | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PI-0113B | blank: datasheet_no, installation_detail_no, location_plan_no |
-| Warning | C3 | PT-0110 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | PT-0110 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C3 | SDV-0110 | blank: datasheet_no, installation_detail_no, location_plan_no |
-| Warning | C3 | TT-0110 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | TT-0110 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C5 | 30-P-0004A | sif_id missing: which safety function does it belong to? |
 | Warning | C5 | 30-P-0004B | sif_id missing: which safety function does it belong to? |
 | Warning | C5 | LT-0111 | sif_id missing: which safety function does it belong to? |
@@ -71,6 +74,7 @@ pid_to_io.py 1.6.0. 18 index rows, 17 I/O signals: **4 errors, 35 warnings**.
 | Warning | C19 | P-0110 | open: field cable, junction box, multicable and pair, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours, protection concept (index) |
 | Warning | C19 | SDV-0110 | open: terminals at the device, field cable, junction box, multicable and pair, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours, protection concept (index) |
 | Warning | C19 | T-0110 | open: field cable, junction box, multicable and pair, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours, protection concept (index) |
+| Info | IO | DI | 6 of 6 digital inputs without NO or NC: it comes from the data sheets and the MCC interface |
 | Info | C6 | all | IS 0, non-IS 10, TBD 7 (TBD: protection_concept is blank) |
 | Info | C7 | BPCS AI | 3 used + 1 spare = 4 |
 | Info | C7 | BPCS DI | 4 used + 1 spare = 5 |

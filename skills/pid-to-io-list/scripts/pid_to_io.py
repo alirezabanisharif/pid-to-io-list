@@ -26,7 +26,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "1.6.0"
+VERSION = "1.6.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 INDEX_COLS = [
@@ -36,22 +36,34 @@ INDEX_COLS = [
     "alarm_LL", "alarm_L", "alarm_H", "alarm_HH", "system", "sif_id", "sil_from_lopa",
     "hazardous_area", "protection_concept", "status", "revision",
     # added in data model v1.1: what the I/O List needs and the index did not hold
-    "io_signals", "signal_spec", "fail_or_normal_state", "redundancy", "alarm_priority", "alarm_class",
-    "also_used_by", "sharing_justification", "remarks"]
+    "io_signals", "signal_spec", "fail_position", "contact", "redundancy", "alarm_priority", "alarm_class",
+    "also_used_by", "sharing_justification",
+    # added in data model v1.3: columns that issued I/O lists have in common
+    "set_point", "power_supply", "segment", "interlock", "remarks"]
 IO_COLS = [
-    "io_tag", "instrument_tag", "loop_number", "signal_type", "signal_spec", "direction",
-    "system", "is_circuit", "fail_or_normal_state", "redundancy", "alarm_priority",
-    "alarm_class", "cabinet", "rack", "slot", "channel", "cable_no", "remarks"]
+    "no", "io_tag", "instrument_tag", "loop_number", "service_description", "signal_description",
+    "instrument_type", "line_or_equipment", "pid_drawing", "from", "to",
+    "signal_type", "signal_spec", "power_supply", "direction",
+    "system", "is_circuit", "fail_position", "contact", "redundancy",
+    "range_min", "range_max", "range_units", "alarm_LL", "alarm_L", "set_point", "alarm_H", "alarm_HH",
+    "alarm_priority", "alarm_class", "interlock", "segment", "cabinet", "rack", "slot", "channel", "cable_no", "remarks"]
 SUMMARY_COLS = ["system", "signal_type", "is_circuit", "used", "spare", "total"]
 
 # Refreshed from the P&ID on every run; every other column belongs to the engineer.
 PID_OWNED = ["loop_number", "measured_variable", "function", "pid_drawing",
-             "line_or_equipment", "location", "status", "revision", "also_used_by"]
+             "line_or_equipment", "location", "status", "revision", "also_used_by", "interlock"]
 # Drafted by the tool, kept once the engineer has changed them.
 DRAFTED = ["service_description", "instrument_type", "system", "io_signals",
-           "fail_or_normal_state", "redundancy"]
+           "fail_position", "redundancy"]
 ALARMS = ["alarm_LL", "alarm_L", "alarm_H", "alarm_HH"]
-SIGNAL_TYPES = {"AI": "Input", "DI": "Input", "AO": "Output", "DO": "Output"}
+# RTD, TC and PULSE need cards of their own; SL is a serial, fieldbus or network signal: listed and counted, but it takes no channel.
+SIGNAL_TYPES = {"AI": "Input", "RTD": "Input", "TC": "Input", "PULSE": "Input", "DI": "Input", "AO": "Output", "DO": "Output",
+                "SL": "Serial"}
+ANALOG_IN = ("AI", "RTD", "TC", "PULSE")
+MEANING = {"RUN": "Running", "FLT": "Fault / tripped", "REM": "Remote selected", "START": "Start command",
+           "STOP": "Stop command", "TRIP": "Trip command", "SPEED": "Speed reference", "OPEN": "Open command",
+           "CLOSE": "Close command", "ZSO": "Open position", "ZSC": "Closed position", "POS": "Position feedback",
+           "FWD": "Start forward", "REV": "Start reverse", "RUNF": "Running forward", "RUNR": "Running reverse"}
 SYSTEMS = {"BPCS", "SIS", "F&G", "Package"}
 SOFTWARE = {"DCS", "PLC", "SIS", "Computer"}         # shared functions: no field wiring
 
@@ -79,6 +91,8 @@ def split_tag(tag):
     """'30-LSHH-0111A' -> ('LSHH', '0111A'); ('', '') if it is no instrument tag;
     letters without a number give an empty loop number (check C1)."""
     m = re.match(r"^(?:\d+-)?([A-Z]{1,5})(?:[-_ ]?(\d+[A-Z0-9-]*))?$", str(tag or "").strip())
+    if not m:                                           # a loop that starts with a letter: HS-R11, PI-A1
+        m = re.match(r"^(?:\d+-)?([A-Z]{1,5})[-_ ]([A-Z]{1,2}\d+[A-Z0-9-]*)$", str(tag or "").strip())
     return (m.group(1), m.group(2) or "") if m else ("", "")
 
 
@@ -101,7 +115,7 @@ def role(func, kind, loc):
         return kind
     if loc in SOFTWARE:
         return "software"
-    _, f = letters(func)
+    mv, f = letters(func)
     if "S" in f:
         return "switch"
     if "T" in f:
@@ -110,6 +124,8 @@ def role(func, kind, loc):
         return "relay"
     if f.endswith("E"):
         return "element"
+    if mv == "S" and f in ("C", "IC"):
+        return "speed"
     if "C" in f:
         return "local_controller"
     if any(c in f for c in "IGLWRO"):
@@ -130,7 +146,7 @@ class Sheetset:
 
     def add(self, key, **kw):
         self.dev[key] = dict({"tag": "", "func": "", "loop": "", "kind": "instrument",
-                              "loc": "Field", "fail": "", "on": "", "at": "", "alarms": "",
+                              "loc": "Field", "electric": False, "fail": "", "on": "", "at": "", "alarms": "",
                               "extra": "", "drawing": "", "status": "", "rev": ""}, **kw)
 
 
@@ -211,7 +227,7 @@ def read_graph(g, S, src):
     locs = {"field": "Field", "dcs": "DCS", "plc": "PLC", "sis": "SIS", "local": "Local panel",
             "behind": "Main panel (behind)", "panel": "Main panel"}
     label = lambda i: (N[i].get("tag") or N[i].get("name") or "") if i in N else ""
-    on = {}
+    on, joints = {}, set()
     for e in g["edges"]:
         if e["type"] == "MEASURES":
             on[e["source"]] = e["target"]
@@ -231,6 +247,9 @@ def read_graph(g, S, src):
         at = n.get("attributes") or {}
         if n["type"] == "Instrument" or (n["type"] == "Component" and n.get("kind") in kinds):
             kind = "instrument" if n["type"] == "Instrument" else kinds[n["kind"]]
+            if n["type"] == "Instrument" and (not n.get("tag") or n["tag"].strip().upper() == "I"):
+                joints.add(i)                           # interconnect or unnumbered interlock diamond
+                continue
             if not n.get("tag"):
                 S.note("Warning", "(no tag)", f"{n.get('kind')} {i} has no tag: not in the index")
                 continue
@@ -240,17 +259,24 @@ def read_graph(g, S, src):
             S.add((src, i), tag=n["tag"], func=func or at.get("isa_letters") or "",
                   loop=loop or at.get("loop") or "", kind=kind,
                   loc=locs.get(at.get("location"), "Field") if kind == "instrument" else "Field",
-                  fail=at.get("fail_position") or "", on=label(t),
+                  electric=n.get("kind") == "motor_operated_valve", fail=at.get("fail_position") or "", on=label(t),
                   at=(N.get(t, {}).get("name") or "") if N.get(t, {}).get("type") == "Equipment" else "",
                   alarms="/".join(al) if isinstance(al, list) else al,
                   extra=", ".join(str(at[k]) for k in ("set", "size", "case") if at.get(k)), **base(n))
-    for e in g["edges"]:
-        if e["type"] == "SIGNAL_TO":
-            for i in (e["source"], e["target"]):
-                n = N[i]
-                if n["type"] == "Equipment" and (src, i) not in S.dev:
-                    S.add((src, i), tag=n["tag"], kind="motor", on=n["tag"], at=n.get("name") or "", **base(n))
-            S.sig.append(((src, e["source"]), (src, e["target"])))
+    lines = [(e["source"], e["target"]) for e in g["edges"] if e["type"] == "SIGNAL_TO"]
+    if any(j in ab for ab in lines for j in joints):    # a joint has no number, so it is no device: join what it joins
+        S.note("Warning", "(no number)", f"{len(joints)} signal symbol(s) without a number: read as a junction of the signals. "
+               "If it is an interlock, number it on the P&ID so that it gets its own row and its cause and effect")
+    for j in joints:
+        a, b = [x for x, y in lines if y == j and x != j], [y for x, y in lines if x == j and y != j]
+        lines = [(x, y) for x, y in lines if j not in (x, y)]
+        lines += [(x, y) for x in dict.fromkeys(a) for y in dict.fromkeys(b) if x != y and (x, y) not in lines]
+    for a, b in lines:
+        for i in (a, b):
+            n = N[i]
+            if n["type"] == "Equipment" and (src, i) not in S.dev:
+                S.add((src, i), tag=n["tag"], kind="motor", on=n["tag"], at=n.get("name") or "", **base(n))
+        S.sig.append(((src, a), (src, b)))
     for i, n in N.items():
         if n["type"] == "Equipment" and (src, i) not in S.dev and re.search(
                 "pump|compressor|blower|fan|agitator", n.get("kind") or ""):
@@ -327,6 +353,28 @@ def build_index(S, cfg):
             todo += out[j]
         return False
 
+    def network(i):
+        """Everything the drawn signals join to i, in either direction."""
+        seen, todo = {i}, [i]
+        while todo:
+            for j in (out[todo[-1]] | inn[todo.pop()]) - seen:
+                seen.add(j)
+                todo.append(j)
+        return seen
+
+    def local(i):
+        """Signals are drawn, but they never meet a control system: hard-wired start/stop, no I/O."""
+        net = network(i)
+        return len(net) > 1 and any(D[j]["kind"] == "motor" for j in net) and not any(soft(j) for j in net)
+
+    def status_of(i):
+        """Run and fault contacts of motor i that the P&ID draws with tags of their own (YS, XS, ...)."""
+        hit = {j for j in network(i) if not soft(j) and D[j]["kind"] == "instrument" and D[j]["func"][:1] in "XY"
+               and "S" in D[j]["func"][1:]}
+        m = re.search(r"(\d+)([A-Z]?)$", D[i]["tag"])          # PU-1 takes 1, 1A and 1B; P-101A takes 101A and 101A1 only
+        return {j for j in hit if m and re.fullmatch(
+            f"0*{int(m.group(1))}{m.group(2) + r'[0-9]?' if m.group(2) else '[A-Z]?'}", D[j]["loop"])}
+
     sys_of = lambda i: "SIS" if D[i]["loc"] == "SIS" else "BPCS"
     controls = lambda i: "C" in letters(D[i]["func"])[1] or reaches_final(i)
     tags = lambda s: ", ".join(sorted(D[j]["tag"] for j in s))
@@ -338,7 +386,19 @@ def build_index(S, cfg):
         mv, fn = letters(d["func"])
         ro = role(d["func"], d["kind"], d["loc"])
         rem, sigs, system, also = [], "", "", ""
-        near = shared(i, inn if final(i) else out)
+        if ro == "speed" and not any(D[j]["kind"] == "motor" for j in out[i]):
+            ro = "local_controller"
+        if d["func"] in cfg["emergency_stop"]:
+            ro = "switch"
+        gets, gives = any(soft(j) for j in inn[i]), {D[j]["kind"] for j in out[i]}
+        if ro == "relay" and "control_valve" in gives:
+            ro = "converter"                            # I/P converter with its own tag: it takes the AO of the valve
+        elif ro == "switch" and gets and "motor" in gives:
+            ro = "contact"                              # output contact to the starter (MXS, XSD), not a sensor
+        elif d["kind"] == "instrument" and not soft(i) and gets and not out[i] and re.search(
+                "A|L$", letters(d["func"])[1]) and ro not in ("transmitter", "element"):
+            ro = "annunciator"                          # lamp or horn driven by the system
+        near = shared(i, inn if final(i) or ro in ("speed", "converter", "contact", "annunciator") else out)
         sis = {j for j in near if sys_of(j) == "SIS"}
         bpcs = near - sis
         if ro == "software":
@@ -351,11 +411,31 @@ def build_index(S, cfg):
             sigs = cfg["signals"]["motor"] + (f"; {cfg['signals']['motor_trip']}" if sis else "")
             if sis:
                 rem.append(f"tripped by {tags(sis)}")
+            if any(soft(j) and role(D[j]["func"], D[j]["kind"], "Field") == "speed" for j in inn[i]):
+                sigs += f"; {cfg['signals']['motor_speed']}"
+            cut = {j for j in inn[i] if D[j]["kind"] == "instrument" and not soft(j) and any(D[k]["loc"] == "SIS" for k in inn[j])
+                   and "S" in letters(D[j]["func"])[1]}
+            if cut:                                     # the trip contact has a tag of its own
+                sigs = "; ".join(p for p in sigs.split("; ") if not p.startswith("TRIP"))
+                rem.append(f"trip contact {tags(cut)}")
+            own = status_of(i)
+            if own:                                     # drawn with their own tags: not counted again
+                drop = ("RUN", "FLT")[:len(own)]
+                sigs = "; ".join(p for p in sigs.split("; ") if p.split(":")[0].strip() not in drop)
+                rem.append(f"status {tags(own)}")
+            if local(i):
+                sigs = ""
+                rem.append("local start/stop only, no control system on the P&ID")
+                S.note("Info", d["tag"], "hard-wired to its local switches, no signal to a control system drawn: no I/O generated")
         elif ro in ("relief", "regulator"):
             rem.append(d["extra"] or "self-acting, no signal")
         else:
             system = "SIS" if sis else "BPCS" if bpcs else ""
-            sigs = cfg["signals"].get(ro, "")
+            electric = ro == "onoff_valve" and (d["electric"] or d["func"] == "MOV")
+            sigs = cfg["signals"]["motor_valve" if electric else ro] if electric or ro in cfg["signals"] else ""
+            if sigs and local(i):
+                sigs = ""
+                rem.append("hard-wired, no control system on the P&ID")
             if sis and any(controls(j) for j in bpcs):
                 also = "BPCS"
                 rem.append(f"SIS: {tags(sis)}; BPCS: {tags(j for j in bpcs if controls(j))}")
@@ -370,15 +450,23 @@ def build_index(S, cfg):
                     parts = [p for p in parts if not p.split(":")[-1].strip().startswith("DO")]
                     rem.append(f"solenoid {tags(sol)}")
                 if zs:
-                    parts = [p for p in parts if not p.split(":")[-1].strip().startswith("DI")]
+                    parts = [p for p in parts if p.split(":")[0].strip() not in ("ZSO", "ZSC")]
                     rem.append(f"position switches {tags(zs)}")
                 sigs = "; ".join(parts)
+            conv = {j for j in inn[i] if not soft(j) and D[j]["kind"] == "instrument"
+                    and role(D[j]["func"], D[j]["kind"], D[j]["loc"]) == "relay"} if ro == "control_valve" else set()
+            if conv:
+                sigs = ""
+                rem.append(f"converter {tags(conv)}")
             if ro == "element" and near:
                 sigs = cfg["signals"]["transmitter"]
-                rem.append("sensor wired direct: confirm RTD/TC input type")
+                rem.append("sensor wired direct: write RTD or TC in io_signals if it goes to such a card")
             if ro == "indicator" and near:
                 S.note("Warning", d["tag"], "indicator with a signal to a shared function: "
                        "no I/O generated, check the function letters")
+            if d["func"] in cfg["emergency_stop"] and bpcs:
+                S.note("Warning", d["tag"], f"C32: emergency stop drawn to {tags(bpcs)} in the BPCS: hard-wire the stop itself, "
+                       "this input can only report it")
             if ro in ("unknown", "local_controller"):
                 S.note("Warning", d["tag"], f"no default signal mapping for '{d['func']}': "
                        "fill io_signals in the index")
@@ -391,7 +479,8 @@ def build_index(S, cfg):
                      "motor": "Motor (MCC interface)", "software": f"{d['loc']} function",
                      "transmitter": f"{what} transmitter", "switch": f"{what} switch",
                      "indicator": f"{what} {'gauge glass' if fn == 'G' and mv == 'L' else 'indicator'}",
-                     "relay": "Relay / converter", "solenoid": "Solenoid valve", "element": f"{what} element"}.get(ro, "")
+                     "speed": "Speed control station", "converter": "I/P converter", "contact": "Output contact to the starter",
+                     "annunciator": "Alarm or lamp on the panel", "relay": "Relay / converter", "solenoid": "Solenoid valve", "element": f"{what} element"}.get(ro, "")
         if ro == "software" and d["func"] == "I":
             kind_name = f"Interlock ({d['loc']} logic)"
         at = f"{d['at']} ({d['on']})" if d["at"] and d["at"] != d["on"] and d["on"] not in d["at"] \
@@ -404,7 +493,7 @@ def build_index(S, cfg):
                  pid_drawing="; ".join(sorted({x["drawing"] for x in group[i]})),
                  line_or_equipment=d["on"], location=d["loc"] if ro != "motor" else "Field",
                  system=system, status=d["status"], revision=d["rev"], io_signals=sigs or "none",
-                 fail_or_normal_state=d["fail"], also_used_by=also, remarks="; ".join(rem),
+                 fail_position=d["fail"], also_used_by=also, remarks="; ".join(rem),
                  redundancy="1oo1" if sigs and system == "BPCS" else "")
         if ro == "motor":
             r.update(measured_variable="", function="")
@@ -455,7 +544,7 @@ def merge(new, old, S):
                     if str(v) != str(n[c]) and c not in ("status", "revision"):
                         S.note("Info", n["tag"], f"{c} follows the P&ID: '{v}' -> '{n[c]}'")
                     continue
-                if c in ("system", "io_signals", "fail_or_normal_state") and not blank(n[c]) and str(v) != str(n[c]):
+                if c in ("system", "io_signals", "fail_position") and not blank(n[c]) and str(v) != str(n[c]):
                     S.note("Info", n["tag"], f"{c} kept from the index: '{v}' (P&ID default '{n[c]}')")
                 r[c] = v
         elif old:
@@ -479,9 +568,9 @@ def parse_signals(text):
         part = part.strip()
         if not part:
             continue
-        m = re.match(r"^(?:([A-Za-z0-9]+)\s*:\s*)?(AI|AO|DI|DO)(?:\s*@\s*(\S+))?$", part)
+        m = re.match(r"^(?:([A-Za-z0-9]+)\s*:\s*)?(AI|AO|DI|DO|RTD|TC|PULSE|SL)(?:\s*@\s*(\S+))?$", part)
         if not m:
-            raise ValueError(f"cannot read '{part}'; write e.g. 'AI' or 'DO; ZSO:DI; ZSC:DI@SIS'")
+            raise ValueError(f"cannot read '{part}'; write e.g. 'AI', 'RTD' or 'DO; ZSO:DI; ZSC:DI@SIS'")
         out.append((m.group(1) or "", m.group(2), m.group(3) or ""))
     return out
 
@@ -494,6 +583,39 @@ def is_circuit(protection):
     return "IS" if re.match(r"^\s*(Ex\s*)?i[abc]?\b", str(protection), re.I) else "non-IS"
 
 
+def meaning(r, suffix, typ):
+    """What this one signal says or does: the rows of one motor or valve differ only here."""
+    if suffix:
+        return MEANING.get(suffix.upper(), suffix)
+    kind = str(r["instrument_type"]).lower()
+    if typ in ANALOG_IN:
+        return "Measured value"
+    if typ == "AO":
+        return "Speed reference" if "speed" in kind else "Valve position" if "valve" in kind or "converter" in kind else "Output"
+    if typ == "DO":
+        return "Trip command" if "starter" in kind else "Alarm / lamp" if "lamp" in kind else "Open / close command" if "valve" in kind else "Command"
+    if typ == "DI":
+        m = re.search(r"(HH|LL|H|L)$", str(r["function"]))
+        return {"HH": "High-high", "LL": "Low-low", "H": "High", "L": "Low"}[m.group(1)] + " contact" if m else "Contact"
+    return "Serial data"
+
+
+def contact(r, suffix):
+    """NO or NC of this contact: 'NC' for the device itself, 'RUN:NO; FLT:NC' for the contacts of one motor or valve."""
+    v = str(r["contact"] or "")
+    if ":" in v:
+        return {k.strip().upper(): x.strip() for k, x in (p.split(":", 1) for p in re.split(r"[;,]", v) if ":" in p)}.get(suffix.upper(), "")
+    return "" if suffix else v
+
+
+def power(r, suffix, typ, cfg, motor):
+    if not suffix and not blank(r["power_supply"]):
+        return r["power_supply"]
+    if typ == "AI" and str(r["measured_variable"])[:1] == "A":   # analysers mostly have a supply of their own
+        return "TBD"
+    return cfg["power_supply"].get("motor " + typ if motor else typ, "")
+
+
 def build_io(index, cfg):
     """The I/O List, from the index alone."""
     rows, bad = [], []
@@ -504,20 +626,34 @@ def build_io(index, cfg):
             bad.append((r["tag"], str(e)))
             continue
         motor = str(r["instrument_type"]).lower().startswith("motor (")
+        locks = [p.strip() for p in str(r["interlock"] or "").split(",") if p.strip()]
         for suffix, typ, system in sigs:
-            out = SIGNAL_TYPES[typ] == "Output"
+            out, main = SIGNAL_TYPES[typ] == "Output", not suffix
+            here, there = "MCC" if motor else r["location"], system or r["system"]
+            own = {c: r[c] for c in ("range_min", "range_max", "range_units", "set_point", *ALARMS)} if main and not out else {}
+            if typ in ANALOG_IN and main:               # open, not forgotten
+                own.update({c: "TBD" for c in ("range_min", "range_max", "range_units") if blank(own[c])})
+            if typ == "AO":                             # the output itself runs over the full stroke or speed
+                own = dict(zip(("range_min", "range_max", "range_units"), cfg["output_range"]))
             rows.append(dict(dict.fromkeys(IO_COLS, ""), **{
-                "io_tag": f"{r['tag']}-{suffix}" if suffix else r["tag"],
+                "no": len(rows) + 1, "io_tag": f"{r['tag']}-{suffix}" if suffix else r["tag"],
                 "instrument_tag": r["tag"], "loop_number": r["loop_number"], "signal_type": typ,
+                "service_description": r["service_description"], "pid_drawing": r["pid_drawing"],
+                "signal_description": meaning(r, suffix, typ), "instrument_type": r["instrument_type"],
+                "line_or_equipment": r["line_or_equipment"], "power_supply": power(r, suffix, typ, cfg, motor),
+                "interlock": ", ".join(p.split("@")[0] for p in locks if main or (out and suffix != "SPEED" and (
+                    ("@SIS" in p) == ((system or r["system"]) == "SIS")))),
+                "from": there if out else here, "to": here if out else there, **own,
                 "signal_spec": r["signal_spec"] if not suffix and not blank(r["signal_spec"])
-                else cfg["signal_spec"]["motor " + typ if motor else typ],
+                else cfg["signal_spec"].get("motor " + typ if motor else typ, cfg["signal_spec"][typ]),
                 "direction": SIGNAL_TYPES[typ], "system": system or r["system"],
                 "is_circuit": "non-IS" if motor and open_item(r["protection_concept"])
                 else is_circuit(r["protection_concept"]),
-                "fail_or_normal_state": r["fail_or_normal_state"] if out else "",
+                "fail_position": r["fail_position"] if out else "", "contact": contact(r, suffix) if typ == "DI" else "",
+                "segment": r["segment"] if typ == "SL" else "",
                 "redundancy": r["redundancy"] if not system or system == r["system"] else "",
-                "alarm_priority": r["alarm_priority"] if typ in ("AI", "DI") and not suffix else "",
-                "alarm_class": r["alarm_class"] if typ in ("AI", "DI") and not suffix else "",
+                "alarm_priority": r["alarm_priority"] if main and not out else "",
+                "alarm_class": r["alarm_class"] if main and not out else "",
                 "remarks": r["remarks"] if system or not suffix else ""}))
     return rows, bad
 
@@ -535,6 +671,7 @@ def build_summary(io, cfg):
 
 
 # ---------------------------------------------------------------------- checks
+ANALOG = re.compile(r"(^|;)\s*(AI|RTD|TC|PULSE)\b")          # a measured value needs a range
 CHECKS = {
     "C1": ("Every instrument has a loop number", "ANSI/ISA-5.1-2009 A.2.2, A.4"),
     "C2": ("Every tag is unique", "ANSI/ISA-5.1-2009 A.3.2"),
@@ -548,7 +685,10 @@ CHECKS = {
     "C7": ("Spare capacity per system and signal type",
            "API RP 554:1995 2.4.5.9 (PLC), 2.5.2.9.1 (DCS); project specification overrides"),
     "C8": ("Every alarm set point has a priority and class", "ANSI/ISA-18.2-2016 9.2.1"),
-    "C9": ("Data sheets and index agree", "Project; data sheet forms per ISA-20-1981, ISA-TR20.00.01")}
+    "C9": ("Data sheets and index agree", "Project; data sheet forms per ISA-20-1981, ISA-TR20.00.01"),
+    "C30": ("A trip switch opens its circuit at the trip", "Good practice: Kuphaldt, Electric Circuits IV, 6.5"),
+    "C31": ("Bus devices have a segment and the segment is not overloaded", "Project; 32 per segment: SAMSON L454EN"),
+    "C32": ("An emergency stop does not depend on the control system", "Good practice: Bryan, Programmable Controllers, ch. 11 and 20")}
 
 
 def run_checks(index, io, summary, bad, cfg, clashes=()):
@@ -562,6 +702,8 @@ def run_checks(index, io, summary, bad, cfg, clashes=()):
         if r["location"] not in SOFTWARE and not is_motor(r):
             miss = [c for c in ("service_description", "pid_drawing", "datasheet_no",
                                 "installation_detail_no", "location_plan_no") if blank(r[c])]
+            if ANALOG.search(str(r["io_signals"])):
+                miss += [c for c in ("range_min", "range_max", "range_units") if blank(r[c])]
             if miss:
                 add("C3", "Warning", tag, "blank: " + ", ".join(miss))
         elif blank(r["pid_drawing"]):
@@ -604,6 +746,30 @@ def run_checks(index, io, summary, bad, cfg, clashes=()):
             add("IO", "Warning", r["io_tag"], "I/O signal without a system: counted under TBD")
         elif r["system"] not in SYSTEMS:
             add("IO", "Warning", r["io_tag"], f"unknown system '{r['system']}'")
+    di = [r for r in io if r["signal_type"] == "DI"]
+    no = [r for r in di if blank(r["contact"])]
+    if no:
+        add("IO", "Info", "DI", f"{len(no)} of {len(di)} digital inputs without NO or NC: it comes from "
+            "the data sheets and the MCC interface")
+    for r in index:                                     # contact at rest = no pressure, level, flow, heat
+        m = re.search(r"S(HH|LL|H|L)$", str(r["function"]))
+        kind = str(r["contact"] or "").strip().upper()
+        trips = not blank(r["interlock"]) or r["system"] == "SIS"
+        if m and trips and r["measured_variable"][:1] not in ("Z", "G", "H") and kind in ("NO", "NC") \
+                and kind != ("NC" if m.group(1)[0] == "H" else "NO"):
+            add("C30", "Warning", r["tag"], f"{kind} contact on a {m.group(1)} trip: it closes at the trip, so a broken wire "
+                f"is not seen. {'NC' if kind == 'NO' else 'NO'} opens at the trip")
+    seg = defaultdict(set)
+    for r in io:
+        if r["signal_type"] == "SL":
+            seg[str(r["segment"] or "").strip()].add(r["instrument_tag"])
+    for s, tags in sorted(seg.items()):
+        if not s:
+            add("C31", "Warning", ", ".join(sorted(tags)), "serial or bus signal without a segment or link number")
+        elif len(tags) > cfg["segment_devices"]:
+            add("C31", "Error", s, f"{len(tags)} devices on one segment, the limit in the config is {cfg['segment_devices']}")
+        else:
+            add("C31", "Info", s, f"{len(tags)} devices. In a hazardous area the power supply of the segment allows fewer: check it")
     c = Counter(r["is_circuit"] for r in io)
     add("C6", "Info", "all", f"IS {c['IS']}, non-IS {c['non-IS']}, TBD {c['TBD']} "
         "(TBD: protection_concept is blank)")
@@ -637,7 +803,8 @@ def read_table(path):
     if top is None:
         raise SystemExit(f"{path}: no row with the field names ('tag', 'loop_number', ...). In the Excel "
                          "file it is a hidden row above the header: do not delete it")
-    head = [str(h).strip() for h in raw[top]]
+    old = {"fail_or_normal_state": "fail_position"}      # name up to v1.6
+    head = [old.get(str(h).strip(), str(h).strip()) for h in raw[top]]
     rows = []
     for r in raw[top + 1:]:
         if str(r[head.index("tag")]).strip() == "Tag no.":           # printed header under the names
@@ -645,6 +812,8 @@ def read_table(path):
         if any(not blank(v) for v in r):
             d = dict.fromkeys(INDEX_COLS, "")
             d.update({h: (str(v).strip() if isinstance(v, str) else v) for h, v in zip(head, r) if h in d})
+            if str(d["fail_position"]).strip().upper() in ("NO", "NC") and blank(d["contact"]):
+                d["fail_position"], d["contact"] = "", d["fail_position"]
             d["loop_number"], d["tag"] = str(d["loop_number"]), str(d["tag"])
             rows.append(d)
     return rows
@@ -742,13 +911,23 @@ def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignmen
         import datasheets
         log, clashes = datasheets.apply(index, datasheets.load(sheets), {r["tag"]: r for r in draft}, open_item)
     io, bad = build_io(index, cfg)
+    if pids:                                            # which interlocks each device takes part in, from the drawn signals
+        part = defaultdict(set)
+        for x in ce.build(S, index, io)[0]["relations"]:
+            for tag in [x["effect"]] + [s["instrument_tag"] for s in io if s["io_tag"] in str(x["output_signal"]).split("; ")] \
+                    + [p.strip() for p in str(x["sensor"] or x["cause"]).split(";")]:
+                part[tag].add((x["logic"], "@SIS" if x["system"] == "SIS" else ""))
+        for r in index:
+            r["interlock"] = ", ".join(a + b for a, b in sorted(part[r["tag"]]) if a != r["tag"])
+        io, bad = build_io(index, cfg)
+    wired = [s for s in io if s["signal_type"] != "SL"]
     summary = build_summary(io, cfg)
     res = {"index": index, "io": io, "summary": summary, "notes": S.notes, "cfg": cfg, "log": log,
            "findings": run_checks(index, io, summary, bad, cfg, clashes), "assignment": None, "cause_effect": None, "loops": None, "checks": dict(CHECKS)}
     more = []
     if hardware:
         import io_assignment
-        res["assignment"], f = io_assignment.assign(index, io, cfg, hardware, assignment)
+        res["assignment"], f = io_assignment.assign(index, wired, cfg, hardware, assignment)
         more += f
         res["checks"].update(io_assignment.CHECKS)
     if cause_effect:
@@ -762,9 +941,14 @@ def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignmen
         import loop_diagram as ld
         if not pids:
             raise SystemExit("loop diagrams need the P&ID JSON: it says how the functions of a loop are linked")
-        res["loops"], f = ld.build(S, index, io, loops if isinstance(loops, str) else None)
+        res["loops"], f = ld.build(S, index, wired, loops if isinstance(loops, str) else None)
         more += f
         res["checks"].update(ld.CHECKS)
+        for d in res["loops"]["data"]:
+            next(s for s in io if s["_wire"] is d)["cable_no"] = d["field_cable"]
+    for n in [n for n in S.notes if n[2].startswith("C32: ")]:
+        S.notes.remove(n)
+        more.append(("C32", n[0], n[1], n[2][5:]))
     if more:
         sev = {"Error": 0, "Warning": 1, "Info": 2}
         res["findings"] += [dict(zip(("check", "severity", "item", "finding"), f)) for f in more]

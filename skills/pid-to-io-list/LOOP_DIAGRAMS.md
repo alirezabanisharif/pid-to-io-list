@@ -53,5 +53,7 @@ Devices with the same loop number that are linked by a signal on the P&ID or mea
 - One junction box and one marshalling strip per signal.
 - The sheet assumes that the screen is earthed in the marshalling cabinet only (note 3 on the drawing). Check this against the earthing philosophy of the project.
 - The circuit of a motor starter is not drawn.
+- An RTD is drawn with two wires; the third and fourth core are written beside the cable.
+- The supply cable of a 4-wire transmitter is not drawn. An open supply is reported (C19).
 - No intrinsic safety calculation. The text of IEC 60079-14 was not consulted, so separation distances are left to the engineer.
 - The sheets are preliminary, for review by the responsible instrument and control engineer.

@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import tempfile
+from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -153,6 +154,17 @@ def test_every_field_is_printed():
     assert [f[0] for _, fs in e.IO_HEAD for f in fs] == t.IO_COLS
 
 
+def test_empty_columns_are_hidden_in_the_io_list_only():
+    from openpyxl import load_workbook
+    with tempfile.TemporaryDirectory() as d:
+        t.save(t.convert([FLARE]), d)
+        def hidden(f, sheet):
+            ws = load_workbook(os.path.join(d, f))[sheet]
+            return {c.value for c in ws[5] if ws.column_dimensions[c.column_letter].hidden}
+        assert hidden("instrument_index.xlsx", "Instrument Index") == set(), "the engineer fills these in"
+        assert {"segment", "cabinet", "channel"} <= hidden("io_list.xlsx", "IO List")
+
+
 SHEETS = os.path.join(ROOT, "examples", "datasheets", "sample-readings.json")
 
 
@@ -182,7 +194,7 @@ def test_datasheets_fill_blank_fields():
 
 def test_datasheet_conflicts_are_reported_not_applied():
     r = t.convert(COL, sheets=[SHEETS])
-    assert row(r, "FV-0101")["fail_or_normal_state"] == "FC"             # the data sheet says fail open
+    assert row(r, "FV-0101")["fail_position"] == "FC"             # the data sheet says fail open
     assert [f["severity"] for f in hits(r, "C9", "FV-0101")] == ["Error"]
     assert not hits(r, "C9", "FT-0101")
     with tempfile.TemporaryDirectory() as d:
@@ -213,7 +225,7 @@ def test_numbers_compare():
     import datasheets as d
     assert d.same("range_max", "12 000", 12000) and d.same("range_max", "1,800", 1800)
     assert d.same("range_max", "0,5", 0.5) and not d.same("range_max", 10, 100)
-    assert d.same("range_units", "\u00b0C", "degC") and d.same("fail_or_normal_state", "Fail closed", "FC")
+    assert d.same("range_units", "\u00b0C", "degC") and d.same("fail_position", "Fail closed", "FC")
 
 
 def test_is_circuit():
@@ -681,6 +693,218 @@ def test_project_logic_letters():
     assert not [f for f in r["findings"] if f["check"] == "C15" and f["severity"] == "Error"]
     wired = [s["io_tag"] for x in r["loops"]["loops"] for s in x["signals"]]
     assert sorted(wired) == sorted(s["io_tag"] for s in r["io"])
+
+
+MOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "motor-graph.json")        # made up
+
+
+def test_outputs_with_tags_of_their_own():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "own-tags-graph.json")     # made up
+    cfg = t.load_config()
+    assert "logic_letters" in hits(t.convert([p], cfg=cfg, cause_effect=True), "C15", "UX-8")[0]["finding"]
+    cfg["logic_letters"]["trip"].append("UX")
+    r = t.convert([p], cfg=cfg, cause_effect=True, loops=True)
+    io = {s["io_tag"]: s for s in r["io"]}
+    assert io["PY-7"]["signal_type"] == "AO" and io["PY-7"]["system"] == "BPCS" and "PV-7" not in io
+    assert (io["PY-7"]["from"], io["PY-7"]["to"]) == ("BPCS", "Field") and (io["PT-7"]["from"], io["PT-7"]["to"]) == ("Field", "BPCS")
+    assert io["MXS-8"]["signal_type"] == io["UA-8"]["signal_type"] == "DO" and io["MXS-8"]["system"] == "SIS"
+    assert "P-8-TRIP" not in io and "P-8-RUN" in io and io["P-8-RUN"]["from"] == "MCC"
+    rel = {(x["cause"], x["effect"]): x for x in r["cause_effect"]["relations"]}
+    assert rel["LSLL-8", "P-8"]["action"] == "OFF" and rel["LSLL-8", "P-8"]["output_signal"] == "MXS-8"
+    assert sorted(s["io_tag"] for x in r["loops"]["loops"] for s in x["signals"]) == sorted(io)
+
+
+def test_io_list_carries_range_and_limits():
+    r = t.convert(COL, FILLED)
+    s = next(x for x in r["io"] if x["io_tag"] == "FT-0101")
+    i = next(x for x in r["index"] if x["tag"] == "FT-0101")
+    for c in ("range_min", "range_max", "range_units", "service_description", "pid_drawing", *t.ALARMS):
+        assert s[c] == i[c], c
+    assert not [x for x in r["io"] if x["signal_type"] == "DO" and x["range_max"]]
+
+
+def test_unnumbered_diamond_is_a_junction():
+    node = lambda i, tag, loc: {"id": i, "type": "Instrument", "tag": tag, "attributes": {"location": loc}, "provenance": [{"page": 1}]}
+    for name in ("", "I"):                               # two pumps, two diamonds that carry no number
+        g = {"format": "pid-graph/1", "sheets": [{"page": 1, "number": "X"}], "nodes": [], "edges": []}
+        for n in "12":
+            g["nodes"] += [{"id": "PU-" + n, "type": "Equipment", "kind": "pump", "tag": "PU-" + n, "provenance": [{"page": 1}]},
+                           node("I" + n, name, "plc"), node("XC-" + n, "XC-" + n, "plc"), node("HS-" + n, "HS-" + n, "field"),
+                           node("SC-" + n, "SC-" + n, "field")]
+            g["edges"] += [{"type": "SIGNAL_TO", "source": a + n, "target": b + n} for a, b in
+                           (("XC-", "I"), ("I", "XC-"), ("HS-", "I"), ("I", "SC-"), ("SC-", "PU-"))]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "g.json")
+            with open(p, "w") as fh:
+                json.dump(g, fh)
+            r = t.convert([p], loops=True)
+        io = {s["io_tag"]: (s["signal_type"], s["system"]) for s in r["io"]}
+        assert io["SC-1"] == ("AO", "BPCS") and io["HS-1"] == ("DI", "BPCS")
+        assert not [x for x in r["index"] if x["tag"] == "I"] and len(r["index"]) == 8
+        assert not [x for x in r["loops"]["loops"] if {"SC-1", "SC-2"} <= {s["io_tag"] for s in x["signals"]}], "pumps stay apart"
+
+
+def test_loop_number_can_start_with_a_letter():
+    assert t.split_tag("HS-R11") == ("HS", "R11") and t.split_tag("30-PI-A1") == ("PI", "A1")
+    assert t.split_tag("FT-101A") == ("FT", "101A") and t.split_tag("LSHH0111") == ("LSHH", "0111")
+    assert t.split_tag("SEA CAN") == ("", "") and t.split_tag("LT") == ("LT", "")
+
+
+def test_motor_signals_follow_what_is_drawn():
+    r = t.convert([MOT], loops=True)
+    io = {s["io_tag"]: s["signal_type"] for s in r["io"]}
+    of = lambda m: sorted(k[len(m) + 1:] for k in io if k.startswith(m + "-"))
+    assert of("PU-7") == ["START", "STOP"] and io["YS-7A"] == io["YS-7B"] == "DI", "run and fault have tags of their own"
+    assert io["SC-7"] == "AO"
+    assert of("P-601A") == ["FLT", "START", "STOP"], "one status drawn: the other one stays"
+    assert of("P-601B") == ["FLT", "RUN", "SPEED", "START", "STOP"], "the status of pump A is not that of pump B"
+    assert io["P-601B-SPEED"] == "AO"
+    assert not [k for k in io if "-9" in k], "a local switch wired to its motor is no PLC signal"
+
+
+def one(**kw):
+    """I/O rows of one hand-made index row."""
+    r = dict(dict.fromkeys(t.INDEX_COLS, ""), tag="XX-1", loop_number="1", location="Field", system="BPCS", **kw)
+    return r, t.build_io([r], t.load_config())[0]
+
+
+def test_every_row_says_what_its_signal_is():
+    r = t.convert(COL)
+    assert [s["no"] for s in r["io"]] == list(range(1, len(r["io"]) + 1))
+    say = {s["io_tag"]: s["signal_description"] for s in r["io"]}
+    assert (say["P-101A-RUN"], say["P-101A-START"], say["FV-0101"]) == ("Running", "Start command", "Valve position")
+    assert not [s for s in r["io"] if not s["signal_description"] or not s["instrument_type"]]
+    keys = Counter((s["service_description"], s["signal_description"], s["instrument_tag"]) for s in r["io"])
+    assert max(keys.values()) == 1, "no two rows read the same"
+
+
+def test_motor_operated_valve():
+    g = json.load(open(SOL, encoding="utf-8"))
+    n = next(n for n in g["nodes"] if n.get("kind") == "on_off_valve")
+    n["kind"] = "motor_operated_valve"
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "g.json")
+        json.dump(g, open(p, "w", encoding="utf-8"))
+        a, b = t.convert([SOL]), t.convert([p])
+    assert "OPEN:DO" not in row(a, n["tag"])["io_signals"]
+    assert set(row(b, n["tag"])["io_signals"].split("; ")) <= {"OPEN:DO", "CLOSE:DO", "ZSO:DI", "ZSC:DI", "none"}
+    cfg = t.load_config()
+    assert t.parse_signals(cfg["signals"]["motor_valve"])[:2] == [("OPEN", "DO", ""), ("CLOSE", "DO", "")]
+
+
+def test_range_set_point_and_normal_state():
+    _, a = one(io_signals="AO", instrument_type="Control valve", range_min=0, range_max=500, range_units="kg/h")
+    assert (a[0]["range_min"], a[0]["range_max"], a[0]["range_units"]) == ("0", "100", "%"), "the output, not the process"
+    _, a = one(io_signals="DI", instrument_type="Level switch", function="SHH", contact="NC", set_point=5)
+    assert (a[0]["contact"], a[0]["signal_description"], a[0]["set_point"]) == ("NC", "High-high contact", 5)
+    r, a = one(io_signals="AI", instrument_type="Flow transmitter")
+    assert a[0]["range_max"] == "TBD", "open, not blank"
+    f = [x["finding"] for x in t.run_checks([r], a, [], [], t.load_config()) if x["check"] == "C3"]
+    assert "range_min" in f[0] and "range_units" in f[0]
+
+
+def test_power_supply():
+    assert one(io_signals="AI", measured_variable="F")[1][0]["power_supply"].startswith("2-wire")
+    assert one(io_signals="AI", measured_variable="A")[1][0]["power_supply"] == "TBD", "an analyser is not assumed to be loop powered"
+    assert one(io_signals="AI", measured_variable="A", power_supply="4-wire, 230 VAC")[1][0]["power_supply"] == "4-wire, 230 VAC"
+
+
+def test_rtd_tc_and_serial_signals():
+    ix = t.read_table(FILLED)
+    tags = [x["tag"] for x in ix if x["io_signals"] == "AI"]
+    next(x for x in ix if x["tag"] == tags[0])["io_signals"] = "RTD"
+    next(x for x in ix if x["tag"] == tags[1])["io_signals"] = "AI; DIAG:SL"
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "i.csv")
+        t.write_csv(p, t.INDEX_COLS, ix)
+        r = t.convert(COL, p, hardware=ia.load_hardware())
+    typ = Counter(s["signal_type"] for s in r["io"])
+    assert typ["RTD"] == 1 and typ["SL"] == 1 and {"RTD", "SL"} <= {s["signal_type"] for s in r["summary"]}
+    placed = {x["io_tag"]: x["card_type"] for x in r["assignment"]["register"]}
+    assert placed[tags[0]] == "RTD" and tags[1] + "-DIAG" not in placed, "a serial signal takes no channel"
+    assert not [f for f in r["findings"] if f["check"] == "C10" and "DIAG" in f["item"]]
+
+
+def test_interlock_column():
+    r = t.convert([FLARE], cause_effect=True)
+    part = {x["effect"] for x in r["cause_effect"]["relations"] if x["logic"] == "I-0104"}
+    got = {x["tag"] for x in r["index"] if "I-0104" in x["interlock"]}
+    assert part and part <= got
+    trip = [s for s in r["io"] if s["io_tag"].endswith("-TRIP")]
+    assert all("I-0104" in s["interlock"] for s in trip)
+    assert all("I-0104" not in s["interlock"] for s in r["io"] if s["io_tag"].endswith(("-RUN", "-FLT", "-START", "-STOP")))
+
+
+def found(rows, check):
+    io = t.build_io(rows, t.load_config())[0]
+    return [f for f in t.run_checks(rows, io, [], [], t.load_config()) if f["check"] == check]
+
+
+def test_contact_and_fail_position_are_two_things():
+    _, a = one(io_signals="RUN:DI; FLT:DI; START:DO", instrument_type="Motor (MCC interface)", contact="RUN:NO; FLT:NC")
+    assert [s["contact"] for s in a] == ["NO", "NC", ""]
+    _, a = one(io_signals="DO; ZSO:DI", instrument_type="Shutdown valve", fail_position="FC", contact="ZSO:NO")
+    assert [(s["fail_position"], s["contact"]) for s in a] == [("FC", ""), ("", "NO")]
+    with tempfile.TemporaryDirectory() as d:                 # an index of v1.6 has one column for both
+        p = os.path.join(d, "old.csv")
+        with open(p, "w", encoding="utf-8") as fh:
+            fh.write("tag,loop_number,io_signals,fail_or_normal_state\nPSH-1,1,DI,NC\nFV-2,2,AO,FC\n")
+        a, b = t.read_table(p)
+    assert (a["contact"], a["fail_position"], b["contact"], b["fail_position"]) == ("NC", "", "", "FC")
+
+
+def test_c30_broken_wire_on_a_trip_switch():
+    kw = dict(io_signals="DI", instrument_type="Pressure switch", measured_variable="P")
+    c30 = lambda fn, c, lock="I-1@SIS": bool(found([one(function=fn, contact=c, interlock=lock, **kw)[0]], "C30"))
+    assert [c30("SHH", "NC"), c30("SHH", "NO"), c30("SLL", "NO"), c30("SLL", "NC")] == [False, True, False, True]
+    assert not c30("SHH", ""), "open is not wrong"
+    assert not c30("SH", "NO", ""), "an alarm only"
+
+
+def test_c31_bus_segments():
+    dev = lambda n, seg: dict(one(io_signals="SL", instrument_type="Flow transmitter", segment=seg)[0], tag=f"FT-{n}")
+    assert found([dev(1, "")], "C31")[0]["severity"] == "Warning"
+    assert found([dev(i, "FF-01") for i in range(32)], "C31")[0]["severity"] == "Info"
+    assert found([dev(i, "FF-01") for i in range(33)], "C31")[0]["severity"] == "Error"
+
+
+def test_c32_emergency_stop():
+    def edit(to):
+        def f(m):
+            x = node(m, "LT-0111")
+            x.update(tag="EPB-0900", func="EPB", loop="0900")
+            ends = {node(m, "UY-0101")["id"], node(m, "I-0104")["id"]}
+            m["signals"] = [s for s in m["signals"] if x["id"] not in (s["a"], s["b"])] + [
+                {"a": x["id"], "b": node(m, to)["id"], "kind": "electric"}]
+            assert ends
+        return f
+    r = changed(edit("UY-0101"))
+    assert hits(r, "C32", "EPB-0900") and io(r, "EPB-0900") == [("EPB-0900", "DI", "BPCS")]
+    assert not hits(changed(edit("I-0104")), "C32", "EPB-0900"), "a safety system may take it"
+
+
+def test_position_transmitter_and_pulse():
+    def edit(m):
+        node(m, "LT-0111").update(tag="ZT-0110", func="ZT", loop="0110")
+    r = changed(edit)
+    assert io(r, "ZT-0110")[0][1] == "AI"
+    assert {x[1] for x in io(r, "SDV-0110")} == {"DO", "DI"}, "the limit switches stay"
+    _, a = one(io_signals="PULSE", instrument_type="Turbine meter", measured_variable="F")
+    assert (a[0]["signal_type"], a[0]["direction"], a[0]["range_max"]) == ("PULSE", "Input", "TBD")
+
+
+def test_reversing_motor():
+    _, a = one(io_signals="FWD:DO; REV:DO; STOP:DO; RUNF:DI; RUNR:DI", instrument_type="Motor (MCC interface)")
+    assert [s["signal_description"] for s in a] == ["Start forward", "Start reverse", "Stop command", "Running forward", "Running reverse"]
+
+
+def test_signals_of_one_motor_stay_on_one_card():
+    at = defaultdict(set)
+    for x in assigned()["assignment"]["register"]:
+        if x["io_tag"].endswith(("-RUN", "-FLT", "-START", "-STOP")):
+            at[(x["io_tag"].rsplit("-", 1)[0], x["card_type"])].add((x["cabinet"], x["rack"], x["slot"]))
+    assert at and all(len(v) == 1 for v in at.values())
+    assert not at[("P-101A", "DI")] & at[("P-101B", "DI")], "duty and standby pump apart"
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ Run the script; do not write the lists by hand. The Instrument Index is the mast
 
    Always pass the user's edited index with `--index` when there is one, otherwise their data is not carried over. Write to a new folder, never over their file.
 3. **Read `out/check_report.md`** and look at the findings against the P&ID before reporting them.
-4. **Deliver** `instrument_index.xlsx`, `io_list.xlsx` and `check_report.md`, with the I/O count per system and the findings that matter: C2 and C4 first, then signals without a system. On a first run the long list of blank fields (C3, C5, C8) is normal: say it is what the engineer still has to fill in.
+4. **Deliver** `instrument_index.xlsx`, `io_list.xlsx` and `check_report.md`, with the I/O count per system and the findings that matter: C2 and C4 first, then C30 to C32, then signals without a system. On a first run the long list of blank fields (C3, C5, C8) is normal: say it is what the engineer still has to fill in.
 
 ## Data sheets
 
@@ -77,6 +77,8 @@ The Excel files are laid out as engineering documents. Client, project, unit, do
 ## Changing something
 
 - One device: change its row in the index (`io_signals`, e.g. `AO; ZSO:DI` or `TRIP:DO@SIS`) and run again. Never edit the I/O List.
+- Signals the P&ID does not draw are added there only when the user asks: `REM:DI` (remote selected), `FWD:DO; REV:DO` (reversing motor), `POS:AI` (valve position), `RTD`, `TC`, `PULSE`, or `SL` with a `segment` for a bus device.
+- `contact` is NO or NC **at rest**. Fill it from the data sheet or the MCC diagram, never from what is usual.
 - The whole project (signal types, spare percentage): a small JSON given with `--config`, with only the settings that differ from `scripts/config/default.json`.
 
 ## Rules

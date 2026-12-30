@@ -1,18 +1,18 @@
-﻿io_tag,instrument_tag,loop_number,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
-LT-0110,LT-0110,0110,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,BPCS-CAB-01,R01,5,1,,
-PT-0110,PT-0110,0110,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,BPCS-CAB-01,R01,5,2,,
-SDV-0110,SDV-0110,0110,DO,24 VDC,Output,SIS,TBD,FC,,,,SIS-CAB-01,R01,5,1,,SIS: I-0104
-SDV-0110-ZSO,SDV-0110,0110,DI,"24 VDC, dry contact",Input,SIS,TBD,,,,,SIS-CAB-01,R01,4,1,,
-SDV-0110-ZSC,SDV-0110,0110,DI,"24 VDC, dry contact",Input,SIS,TBD,,,,,SIS-CAB-01,R01,4,2,,
-TT-0110,TT-0110,0110,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,BPCS-CAB-01,R01,5,3,,
-LT-0111,LT-0111,0111,AI,4-20 mA HART,Input,SIS,TBD,,,,,SIS-CAB-01,R01,3,1,,SIS: LSLL-0111
-30-P-0004A-RUN,30-P-0004A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,1,1,,
-30-P-0004A-FLT,30-P-0004A,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,1,2,,
-30-P-0004A-START,30-P-0004A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,3,1,,
-30-P-0004A-STOP,30-P-0004A,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,3,2,,
-30-P-0004A-TRIP,30-P-0004A,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,SIS-CAB-01,R01,1,1,,tripped by I-0104
-30-P-0004B-RUN,30-P-0004B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,2,1,,
-30-P-0004B-FLT,30-P-0004B,,DI,"24 VDC, dry contact from MCC",Input,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,2,2,,
-30-P-0004B-START,30-P-0004B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,4,1,,
-30-P-0004B-STOP,30-P-0004B,,DO,"24 VDC, interposing relay in MCC",Output,BPCS,non-IS,,1oo1,,,BPCS-CAB-01,R01,4,2,,
-30-P-0004B-TRIP,30-P-0004B,,DO,"24 VDC, interposing relay in MCC",Output,SIS,non-IS,,,,,SIS-CAB-01,R01,2,1,,tripped by I-0104
+﻿no,io_tag,instrument_tag,loop_number,service_description,signal_description,instrument_type,line_or_equipment,pid_drawing,from,to,signal_type,signal_spec,power_supply,direction,system,is_circuit,fail_position,contact,redundancy,range_min,range_max,range_units,alarm_LL,alarm_L,set_point,alarm_H,alarm_HH,alarm_priority,alarm_class,interlock,segment,cabinet,rack,slot,channel,cable_no,remarks
+1,LT-0110,LT-0110,0110,"Level, HC flare KO drum (30-D-0004)",Measured value,Level transmitter,30-D-0004,30-DD-01-PR-PID-0001,Field,BPCS,AI,4-20 mA HART,"2-wire, loop powered",Input,BPCS,TBD,,,1oo1,TBD,TBD,TBD,,TBD,,TBD,TBD,,,UY-0101,,BPCS-CAB-01,R01,5,1,,
+2,PT-0110,PT-0110,0110,"Pressure, line 30""-FLG-00916-A12NR-PT",Measured value,Pressure transmitter,"30""-FLG-00916-A12NR-PT",30-DD-01-PR-PID-0001,Field,BPCS,AI,4-20 mA HART,"2-wire, loop powered",Input,BPCS,TBD,,,1oo1,TBD,TBD,TBD,,,,,,,,,,BPCS-CAB-01,R01,5,2,,
+3,SDV-0110,SDV-0110,0110,"Shutdown valve, line 6""-FLL-00911-A12NR-E",Open / close command,Shutdown valve,"6""-FLL-00911-A12NR-E",30-DD-01-PR-PID-0001,SIS,Field,DO,24 VDC,System,Output,SIS,TBD,FC,,,,,,,,,,,,,I-0104,,SIS-CAB-01,R01,5,1,,SIS: I-0104
+4,SDV-0110-ZSO,SDV-0110,0110,"Shutdown valve, line 6""-FLL-00911-A12NR-E",Open position,Shutdown valve,"6""-FLL-00911-A12NR-E",30-DD-01-PR-PID-0001,Field,SIS,DI,"24 VDC, dry contact",System,Input,SIS,TBD,,,,,,,,,,,,,,,,SIS-CAB-01,R01,4,1,,
+5,SDV-0110-ZSC,SDV-0110,0110,"Shutdown valve, line 6""-FLL-00911-A12NR-E",Closed position,Shutdown valve,"6""-FLL-00911-A12NR-E",30-DD-01-PR-PID-0001,Field,SIS,DI,"24 VDC, dry contact",System,Input,SIS,TBD,,,,,,,,,,,,,,,,SIS-CAB-01,R01,4,2,,
+6,TT-0110,TT-0110,0110,"Temperature, HC flare KO drum (30-D-0004)",Measured value,Temperature transmitter,30-D-0004,30-DD-01-PR-PID-0001,Field,BPCS,AI,4-20 mA HART,"2-wire, loop powered",Input,BPCS,TBD,,,1oo1,TBD,TBD,TBD,,,,TBD,,,,,,BPCS-CAB-01,R01,5,3,,
+7,LT-0111,LT-0111,0111,"Level, HC flare KO drum (30-D-0004)",Measured value,Level transmitter,30-D-0004,30-DD-01-PR-PID-0001,Field,SIS,AI,4-20 mA HART,"2-wire, loop powered",Input,SIS,TBD,,,,TBD,TBD,TBD,TBD,,,,,,,I-0104,,SIS-CAB-01,R01,3,1,,SIS: LSLL-0111
+8,30-P-0004A-RUN,30-P-0004A,,"Motor, Flare pumps 30-P-0004A/B",Running,Motor (MCC interface),30-P-0004A,30-DD-01-PR-PID-0001,MCC,BPCS,DI,"24 VDC, dry contact from MCC",System,Input,BPCS,non-IS,,,1oo1,,,,,,,,,,,,,BPCS-CAB-01,R01,1,1,,
+9,30-P-0004A-FLT,30-P-0004A,,"Motor, Flare pumps 30-P-0004A/B",Fault / tripped,Motor (MCC interface),30-P-0004A,30-DD-01-PR-PID-0001,MCC,BPCS,DI,"24 VDC, dry contact from MCC",System,Input,BPCS,non-IS,,,1oo1,,,,,,,,,,,,,BPCS-CAB-01,R01,1,2,,
+10,30-P-0004A-START,30-P-0004A,,"Motor, Flare pumps 30-P-0004A/B",Start command,Motor (MCC interface),30-P-0004A,30-DD-01-PR-PID-0001,BPCS,MCC,DO,"24 VDC, interposing relay in MCC","System, relay in MCC",Output,BPCS,non-IS,,,1oo1,,,,,,,,,,,UY-0101,,BPCS-CAB-01,R01,3,1,,
+11,30-P-0004A-STOP,30-P-0004A,,"Motor, Flare pumps 30-P-0004A/B",Stop command,Motor (MCC interface),30-P-0004A,30-DD-01-PR-PID-0001,BPCS,MCC,DO,"24 VDC, interposing relay in MCC","System, relay in MCC",Output,BPCS,non-IS,,,1oo1,,,,,,,,,,,UY-0101,,BPCS-CAB-01,R01,3,2,,
+12,30-P-0004A-TRIP,30-P-0004A,,"Motor, Flare pumps 30-P-0004A/B",Trip command,Motor (MCC interface),30-P-0004A,30-DD-01-PR-PID-0001,SIS,MCC,DO,"24 VDC, interposing relay in MCC","System, relay in MCC",Output,SIS,non-IS,,,,,,,,,,,,,,I-0104,,SIS-CAB-01,R01,1,1,,tripped by I-0104
+13,30-P-0004B-RUN,30-P-0004B,,"Motor, Flare pumps 30-P-0004A/B (30-P-0004B)",Running,Motor (MCC interface),30-P-0004B,30-DD-01-PR-PID-0001,MCC,BPCS,DI,"24 VDC, dry contact from MCC",System,Input,BPCS,non-IS,,,1oo1,,,,,,,,,,,,,BPCS-CAB-01,R01,2,1,,
+14,30-P-0004B-FLT,30-P-0004B,,"Motor, Flare pumps 30-P-0004A/B (30-P-0004B)",Fault / tripped,Motor (MCC interface),30-P-0004B,30-DD-01-PR-PID-0001,MCC,BPCS,DI,"24 VDC, dry contact from MCC",System,Input,BPCS,non-IS,,,1oo1,,,,,,,,,,,,,BPCS-CAB-01,R01,2,2,,
+15,30-P-0004B-START,30-P-0004B,,"Motor, Flare pumps 30-P-0004A/B (30-P-0004B)",Start command,Motor (MCC interface),30-P-0004B,30-DD-01-PR-PID-0001,BPCS,MCC,DO,"24 VDC, interposing relay in MCC","System, relay in MCC",Output,BPCS,non-IS,,,1oo1,,,,,,,,,,,UY-0101,,BPCS-CAB-01,R01,4,1,,
+16,30-P-0004B-STOP,30-P-0004B,,"Motor, Flare pumps 30-P-0004A/B (30-P-0004B)",Stop command,Motor (MCC interface),30-P-0004B,30-DD-01-PR-PID-0001,BPCS,MCC,DO,"24 VDC, interposing relay in MCC","System, relay in MCC",Output,BPCS,non-IS,,,1oo1,,,,,,,,,,,UY-0101,,BPCS-CAB-01,R01,4,2,,
+17,30-P-0004B-TRIP,30-P-0004B,,"Motor, Flare pumps 30-P-0004A/B (30-P-0004B)",Trip command,Motor (MCC interface),30-P-0004B,30-DD-01-PR-PID-0001,SIS,MCC,DO,"24 VDC, interposing relay in MCC","System, relay in MCC",Output,SIS,non-IS,,,,,,,,,,,,,,I-0104,,SIS-CAB-01,R01,2,1,,tripped by I-0104

@@ -1,6 +1,6 @@
 # Check report
 
-pid_to_io.py 1.6.0. 42 index rows, 35 I/O signals: **7 errors, 37 warnings**.
+pid_to_io.py 1.6.1. 42 index rows, 35 I/O signals: **7 errors, 37 warnings**.
 
 ## Checks
 
@@ -15,6 +15,9 @@ pid_to_io.py 1.6.0. 42 index rows, 35 I/O signals: **7 errors, 37 warnings**.
 | C7 | Spare capacity per system and signal type | 0 | 0 | API RP 554:1995 2.4.5.9 (PLC), 2.5.2.9.1 (DCS); project specification overrides |
 | C8 | Every alarm set point has a priority and class | 0 | 4 | ANSI/ISA-18.2-2016 9.2.1 |
 | C9 | Data sheets and index agree | 1 | 0 | Project; data sheet forms per ISA-20-1981, ISA-TR20.00.01 |
+| C30 | A trip switch opens its circuit at the trip | 0 | 0 | Good practice: Kuphaldt, Electric Circuits IV, 6.5 |
+| C31 | Bus devices have a segment and the segment is not overloaded | 0 | 0 | Project; 32 per segment: SAMSON L454EN |
+| C32 | An emergency stop does not depend on the control system | 0 | 0 | Good practice: Bryan, Programmable Controllers, ch. 11 and 20 |
 
 ## Findings
 
@@ -26,17 +29,17 @@ pid_to_io.py 1.6.0. 42 index rows, 35 I/O signals: **7 errors, 37 warnings**.
 | Error | C5 | P-101B | sil_from_lopa missing: enter the value from the HAZOP/LOPA report |
 | Error | C5 | P-102A | sil_from_lopa missing: enter the value from the HAZOP/LOPA report |
 | Error | C5 | P-102B | sil_from_lopa missing: enter the value from the HAZOP/LOPA report |
-| Error | C9 | FV-0101 | fail_or_normal_state is 'FC' in the index and 'FO' on the data sheet: index kept [sample-datasheets.pdf, p. 5] |
+| Error | C9 | FV-0101 | fail_position is 'FC' in the index and 'FO' on the data sheet: index kept [sample-datasheets.pdf, p. 5] |
 | Warning | C3 | FT-0101 | blank: installation_detail_no, location_plan_no |
-| Warning | C3 | FT-0202 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | FT-0202 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C3 | FV-0101 | blank: installation_detail_no, location_plan_no |
 | Warning | C3 | FV-0202 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | LG-0104 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | LG-0203 | blank: datasheet_no, installation_detail_no, location_plan_no |
-| Warning | C3 | LT-0104 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | LT-0104 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C3 | LT-0105 | blank: installation_detail_no, location_plan_no |
-| Warning | C3 | LT-0203 | blank: datasheet_no, installation_detail_no, location_plan_no |
-| Warning | C3 | LT-0204 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | LT-0203 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
+| Warning | C3 | LT-0204 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C3 | LV-0104 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | LV-0203 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PI-0112A | blank: datasheet_no, installation_detail_no, location_plan_no |
@@ -49,7 +52,7 @@ pid_to_io.py 1.6.0. 42 index rows, 35 I/O signals: **7 errors, 37 warnings**.
 | Warning | C3 | PI-0208B | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PSV-0107 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PT-0103 | blank: installation_detail_no, location_plan_no |
-| Warning | C3 | PT-0201 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | PT-0201 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C3 | PV-0201 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | TI-0206 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | TT-0102 | blank: installation_detail_no, location_plan_no |
@@ -71,6 +74,7 @@ pid_to_io.py 1.6.0. 42 index rows, 35 I/O signals: **7 errors, 37 warnings**.
 | Info | C7 | BPCS DO | 8 used + 2 spare = 10 |
 | Info | C7 | SIS AI | 2 used + 2 spare = 4 |
 | Info | C7 | SIS DO | 4 used + 1 spare = 5 |
+| Info | IO | DI | 8 of 8 digital inputs without NO or NC: it comes from the data sheets and the MCC interface |
 
 ## Notes from reading the P&ID and the index
 

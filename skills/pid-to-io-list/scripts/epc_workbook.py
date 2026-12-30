@@ -42,32 +42,44 @@ INDEX_HEAD = [
     ("HAZARDOUS AREA", [("hazardous_area", "Area class.", 12, 1), ("protection_concept", "Ex protection", 9, 1)]),
     ("P&ID ISSUE", [("status", "Status", 7, 1), ("revision", "Rev.", 5, 1)]),
     ("I/O", [("io_signals", "I/O signals", 24, 0), ("signal_spec", "Signal spec.", 15, 0),
-             ("fail_or_normal_state", "Fail / normal state", 9, 1),
+             ("fail_position", "Fail position", 8, 1), ("contact", "Contact NO / NC", 10, 1),
              ("redundancy", "Voting", 7, 1)]),
     ("ALARM RATIONALIZATION", [("alarm_priority", "Priority", 9, 1), ("alarm_class", "Class", 13, 1)]),
     ("SIS / BPCS SHARING", [("also_used_by", "Also used by", 8, 1),
                             ("sharing_justification", "Justification", 16, 0)]),
+    ("ADDED FOR THE I/O LIST", [("set_point", "Set point", 8, 1), ("power_supply", "Power supply", 14, 0),
+                                ("segment", "Bus segment", 10, 1),
+                                ("interlock", "Interlock", 12, 0)]),
     ("", [("remarks", "Remarks", 28, 0)])]
 IO_HEAD = [
-    ("SIGNAL", [("io_tag", "I/O tag", 18, 0), ("instrument_tag", "Instrument tag", 15, 0),
-                ("loop_number", "Loop no.", 8, 1), ("signal_type", "Type", 6, 1),
-                ("signal_spec", "Signal specification", 30, 0), ("direction", "Direction", 9, 1)]),
+    ("SIGNAL", [("no", "No.", 5, 1), ("io_tag", "I/O tag", 18, 0), ("instrument_tag", "Instrument tag", 15, 0),
+                ("loop_number", "Loop no.", 8, 1), ("service_description", "Service", 36, 0), ("signal_description", "Signal", 18, 0),
+                ("instrument_type", "Instrument type", 26, 0), ("line_or_equipment", "Line / equipment", 17, 0),
+                ("pid_drawing", "P&ID no.", 21, 0), ("from", "From", 9, 1), ("to", "To", 9, 1),
+                ("signal_type", "Type", 6, 1),
+                ("signal_spec", "Signal specification", 31, 0), ("power_supply", "Power", 19, 0), ("direction", "Direction", 9, 1)]),
     ("SYSTEM", [("system", "System", 9, 1), ("is_circuit", "IS / non-IS", 9, 1),
-                ("fail_or_normal_state", "Fail / normal state", 10, 1), ("redundancy", "Voting", 8, 1)]),
-    ("ALARM", [("alarm_priority", "Priority", 10, 1), ("alarm_class", "Class", 11, 1)]),
-    ("I/O ASSIGNMENT (LATER ISSUE)", [("cabinet", "Cabinet", 9, 1), ("rack", "Rack", 6, 1),
+                ("fail_position", "Fail position", 8, 1), ("contact", "NO / NC", 7, 1), ("redundancy", "Voting", 8, 1)]),
+    ("RANGE", [("range_min", "Min", 7, 2), ("range_max", "Max", 7, 2), ("range_units", "Unit", 7, 1)]),
+    ("ALARM AND TRIP", [("alarm_LL", "LL", 6, 1), ("alarm_L", "L", 6, 1), ("set_point", "SP", 6, 1),
+               ("alarm_H", "H", 6, 1), ("alarm_HH", "HH", 6, 1),
+               ("alarm_priority", "Priority", 9, 1), ("alarm_class", "Class", 10, 1), ("interlock", "Interlock", 12, 0)]),
+    ("I/O ASSIGNMENT", [("segment", "Segment", 10, 1), ("cabinet", "Cabinet", 14, 1), ("rack", "Rack", 6, 1),
                                       ("slot", "Slot", 6, 1), ("channel", "Channel", 8, 1),
                                       ("cable_no", "Cable no.", 12, 0)]),
     ("", [("remarks", "Remarks", 30, 0)])]
+HIDE = ("direction",)                                   # says the same as From and To
 COVER = [("client", "CLIENT"), ("project", "PROJECT"), ("project_no", "PROJECT NO."), ("unit", "UNIT")]
 ABBREVIATIONS = [
-    ("AI / AO", "Analogue input / output"), ("DI / DO", "Digital input / output"),
+    ("AI / AO", "Analogue input / output"), ("RTD / TC", "Resistance thermometer / thermocouple wired direct"),
+    ("PULSE", "Pulse input: card with a counter"), ("NO / NC", "Contact at rest: no pressure, level, flow or heat; valve not at the switch"),
+    ("SL", "Serial, fieldbus or network signal: no channel"), ("SP", "Set point of the controller"), ("DI / DO", "Digital input / output"),
     ("BPCS", "Basic process control system (DCS or PLC)"), ("SIS", "Safety instrumented system"),
     ("SIF / SIL", "Safety instrumented function / safety integrity level"),
     ("LOPA", "Layer of protection analysis"), ("MCC", "Motor control centre"),
     ("IS", "Intrinsically safe circuit (Ex i)"), ("FC / FO / FL", "Fail closed / open / last position"),
     ("LL, L, H, HH", "Low-low, low, high, high-high"), ("ZSO / ZSC", "Valve open / closed limit switch"),
-    ("RUN / FLT", "Motor running / fault"), ("TRIP", "Trip output from the SIS"),
+    ("RUN / FLT / REM", "Motor running / fault / remote selected"), ("TRIP", "Trip output from the SIS"),
     ("TBD", "To be determined: open item"), ("none", "Device without I/O to a control system")]
 
 
@@ -166,7 +178,7 @@ def list_sheet(wb, name, title, number, doc, head, rows, owner=None):
         lines = 1
         for c, (key, _, w, centre) in enumerate(cols, 1):
             v = r.get(key, "")
-            put(ws, i, c, v, F(8, c == 1, MUTED if soft else "000000", soft and c > 1),
+            put(ws, i, c, v, F(8, key in ("tag", "io_tag"), MUTED if soft else "000000", soft and c > 1),
                 mid("center" if centre else "left"), None, BOX)
             lines = max(lines, -(-len(str(v)) // max(1, int(w * 1.25))))
         ws.row_dimensions[i].height = max(14, 11 * lines + 3)
@@ -182,7 +194,11 @@ def list_sheet(wb, name, title, number, doc, head, rows, owner=None):
         dv = DataValidation(type="list", formula1='"BPCS,SIS,F&G,Package"', allow_blank=True)
         ws.add_data_validation(dv)
         dv.add(f"{s}{r0}:{s}{end + 200}")
-    ws.freeze_panes = f"B{r0}"
+    first = 2 if keys[0] == "no" else 1
+    for c, k in enumerate(keys, 1):                     # kept in the file, not printed
+        if k in HIDE or (not owner and k in ("segment", "cabinet", "rack", "slot", "channel", "cable_no") and all(empty(r.get(k)) for r in rows)):
+            ws.column_dimensions[L(c)].hidden = True
+    ws.freeze_panes = f"{L(first + 1)}{r0}"
     ws.auto_filter.ref = f"A6:{L(n)}{end}"
     ws.print_title_rows = "1:6"
     page(ws, doc, number)
@@ -359,10 +375,11 @@ def legend(wb, doc, number, checks):
 
 def summary_sheet(wb, doc, number, summary, pct):
     ws = wb.create_sheet("IO Summary")
-    for c, w in enumerate([12, 12] + [8] * 15, 1):
+    for c, w in enumerate([12, 12] + [8] * 27, 1):
         ws.column_dimensions[L(c)].width = w
-    title_block(ws, doc, "I/O SUMMARY", number, 17)
-    types = ("AI", "AO", "DI", "DO")
+        types = ("AI", "AO", "DI", "DO") + tuple(t for t in ("RTD", "TC", "PULSE", "SL") if any(s["signal_type"] == t for s in summary))
+    n = 2 + 3 * (len(types) + 1)
+    title_block(ws, doc, "I/O SUMMARY", number, n)
     span(ws, 5, 1, 6, 1, "System", F(8, True, "FFFFFF"), mid("center"), NAVY)
     span(ws, 5, 2, 6, 2, "IS / non-IS", F(8, True, "FFFFFF"), mid("center"), NAVY)
     for k, t in enumerate(types + ("ALL SIGNALS",)):
@@ -371,13 +388,13 @@ def summary_sheet(wb, doc, number, summary, pct):
             put(ws, 6, 3 + 3 * k + j, h, F(8, True), mid("center"), PLAIN, BOX)
     data = {(s["system"], s["is_circuit"], s["signal_type"]): (s["used"], s["spare"], s["total"]) for s in summary}
     lines = sorted({k[:2] for k in data})
-    tot, r = [0] * 15, 7
+    tot, r = [0] * (n - 2), 7
     for ln in lines:
         v = [x for t in types for x in data.get(ln + (t,), (0, 0, 0))]
         v += [sum(v[j::3]) for j in range(3)]
         tot = [a + b for a, b in zip(tot, v)]
         for c, x in enumerate(ln + tuple(v), 1):
-            put(ws, r, c, x if x != 0 else "-", F(9, c > 14 or c == 1), mid("center"), None, BOX)
+            put(ws, r, c, x if x != 0 else "-", F(9, c > n - 3 or c == 1), mid("center"), None, BOX)
         ws.row_dimensions[r].height = 18
         r += 1
     for c, x in enumerate(["TOTAL", ""] + tot, 1):
@@ -388,7 +405,7 @@ def summary_sheet(wb, doc, number, summary, pct):
             f"Spare = used x spare percentage ({basis}), rounded up per cell. Spare cabinet space is not included.",
             "TBD under IS / non-IS: the protection concept is still blank in the Instrument Index.",
             "Computed from the Instrument Index. Do not edit: change the index and run the tool again.")):
-        ws.merge_cells(start_row=r + 2 + k, start_column=1, end_row=r + 2 + k, end_column=17)
+        ws.merge_cells(start_row=r + 2 + k, start_column=1, end_row=r + 2 + k, end_column=n)
         put(ws, r + 2 + k, 1, t, F(8, color=MUTED))
     page(ws, doc, number)
 

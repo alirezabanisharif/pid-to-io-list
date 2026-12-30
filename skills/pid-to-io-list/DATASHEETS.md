@@ -37,7 +37,7 @@ One entry per data sheet. If one sheet covers several tags with the same values,
 | `signal_spec` | Output signal of a transmitter, input signal of a positioner |
 | `hazardous_area` | Area classification the instrument is specified for |
 | `protection_concept` | Ex protection, e.g. Ex ia, Ex d. Not the full certificate number |
-| `fail_or_normal_state` | FC, FO or FL; "Fail closed" and "Fail open" are understood |
+| `fail_position` | FC, FO or FL; "Fail closed" and "Fail open" are understood |
 | `pid_drawing`, `line_or_equipment` | Compared with the P&ID, never filled in |
 | `sil_capability` (next to `values`) | SIL the device is certified for, e.g. "SIL 2 capable" |
 

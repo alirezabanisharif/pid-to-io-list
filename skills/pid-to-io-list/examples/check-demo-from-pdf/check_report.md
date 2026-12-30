@@ -1,6 +1,6 @@
 # Check report
 
-pid_to_io.py 1.6.0. 6 index rows, 2 I/O signals: **1 errors, 5 warnings**.
+pid_to_io.py 1.6.1. 6 index rows, 2 I/O signals: **1 errors, 5 warnings**.
 
 ## Checks
 
@@ -15,13 +15,16 @@ pid_to_io.py 1.6.0. 6 index rows, 2 I/O signals: **1 errors, 5 warnings**.
 | C7 | Spare capacity per system and signal type | 0 | 0 | API RP 554:1995 2.4.5.9 (PLC), 2.5.2.9.1 (DCS); project specification overrides |
 | C8 | Every alarm set point has a priority and class | 0 | 0 | ANSI/ISA-18.2-2016 9.2.1 |
 | C9 | Data sheets and index agree | 0 | 0 | Project; data sheet forms per ISA-20-1981, ISA-TR20.00.01 |
+| C30 | A trip switch opens its circuit at the trip | 0 | 0 | Good practice: Kuphaldt, Electric Circuits IV, 6.5 |
+| C31 | Bus devices have a segment and the segment is not overloaded | 0 | 0 | Project; 32 per segment: SAMSON L454EN |
+| C32 | An emergency stop does not depend on the control system | 0 | 0 | Good practice: Bryan, Programmable Controllers, ch. 11 and 20 |
 
 ## Findings
 
 | Severity | Check | Item | Finding |
 |---|---|---|---|
 | Error | C2 | PI-0203 | 2 rows with this tag in the index |
-| Warning | C3 | LT-0201 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | LT-0201 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C3 | LV-0201 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PI-0203 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PI-0203 | blank: datasheet_no, installation_detail_no, location_plan_no |

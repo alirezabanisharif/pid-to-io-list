@@ -167,11 +167,15 @@ def build(S, index, io, old_path=None):
             r = dict.fromkeys(COLS, "")
             r.update({k: s[k] for k in FROM_IO}, loop=x["loop"], loop_title=x["title"],
                      wire_1=s["io_tag"] + "-1", wire_2=s["io_tag"] + "-2")
-            if s["signal_type"] in ("AI", "AO"):
+            if s["signal_type"] in ("AI", "AO", "RTD", "TC", "PULSE"):
                 r.update(field_term_1="+", field_term_2="-")
+            if s["signal_type"] == "RTD":
+                say("C20", "Info", s["io_tag"], f"RTD, {s['signal_spec']}: two wires are drawn, the others are written on the sheet")
             if s["io_tag"] in elements:                  # drawn on the P&ID without a tag of its own
                 f, n = split_tag(s["io_tag"])
                 r["element_tag"] = s["io_tag"][:s["io_tag"].index(f)] + f"{f[0]}E-{n}"
+            if str(s["power_supply"]).startswith("4-wire") and not (old.get(s["io_tag"]) or {}).get("supply"):
+                say("C19", "Warning", s["io_tag"], "4-wire device: its own supply is still open")
             o = old.pop(s["io_tag"], None)
             if o:
                 r.update({k: o[k] for k in DRAFT + INPUT if o[k]})
@@ -346,7 +350,7 @@ def field_end(p, y, s, dev, x):
     p.text(12, y - 13, on, 2.2, color=GREY, room=40)
     if valve:
         p.line(v - 2.2, y - 3.5, v + 2.2, y - 3.5, v - 2.2, y + 3.5, v + 2.2, y + 3.5, close=True, fill="#ffffff")
-        p.text(v + 2.2, y + 6.4, str(dev.get("fail_or_normal_state") or ""), 2.5, True)
+        p.text(v + 2.2, y + 6.4, str(dev.get("fail_position") or ""), 2.5, True)
         bubble(p, 17.5, y - 3, s["instrument_tag"], r=5.5)
         p.line(23, y - 2.2, v - 1.5, y)
     if out:                                              # actuator, air line, positioner or solenoid
@@ -417,6 +421,8 @@ def sheet(x, rows, part, parts, res, no, total):
         for d, k in ((-3.8, "wire_1"), (4.1, "wire_2")):
             p.text(96, y + d, r[k], 2, False, "middle", GREY, room=36)
         tagline(p, 96, y - 11, "Cable", r["field_cable"], 40)
+        if s["signal_type"] == "RTD" and (m := re.search(r"[34](?=-wire)", str(s["signal_spec"]))):
+            p.text(96, y + 8, f"{m.group(0)} cores: compensation not drawn", 2, False, "middle", GREY, room=40)
         if not opened(r["field_cable_type"]):
             p.text(96, y - 7.6, r["field_cable_type"], 2, False, "middle", GREY, room=40)
         if jb:
@@ -599,7 +605,7 @@ def footer(p, x, rows, part, parts, doc, no, total):
         sig = next((s["signal_spec"] for s in rows if s["instrument_tag"] == t and s["io_tag"] == t), "")
         al = "  ".join(f"{a[6:]} {d[a]}" for a in ("alarm_LL", "alarm_L", "alarm_H", "alarm_HH") if d[a])
         table.append((t, d["instrument_type"], need(w.get("manufacturer")), need(w.get("model")),
-                      sig if valve else need(rng), "" if valve else sig, al, d["fail_or_normal_state"],
+                      sig if valve else need(rng), "" if valve else sig, al, d["fail_position"],
                       need(" ".join(str(v) for v in (d["protection_concept"], d["hazardous_area"]) if v)),
                       need(d["datasheet_no"]), need(d["installation_detail_no"]), need(d["location_plan_no"]),
                       d["pid_drawing"]))

@@ -1,3 +1,3 @@
-﻿io_tag,instrument_tag,loop_number,signal_type,signal_spec,direction,system,is_circuit,fail_or_normal_state,redundancy,alarm_priority,alarm_class,cabinet,rack,slot,channel,cable_no,remarks
-LT-0201,LT-0201,0201,AI,4-20 mA HART,Input,BPCS,TBD,,1oo1,,,,,,,,
-LV-0201,LV-0201,0201,AO,4-20 mA HART,Output,BPCS,TBD,FC,1oo1,,,,,,,,
+﻿no,io_tag,instrument_tag,loop_number,service_description,signal_description,instrument_type,line_or_equipment,pid_drawing,from,to,signal_type,signal_spec,power_supply,direction,system,is_circuit,fail_position,contact,redundancy,range_min,range_max,range_units,alarm_LL,alarm_L,set_point,alarm_H,alarm_HH,alarm_priority,alarm_class,interlock,segment,cabinet,rack,slot,channel,cable_no,remarks
+1,LT-0201,LT-0201,0201,"Level, SEPARATOR (40-V-0201)",Measured value,Level transmitter,40-V-0201,40-DD-02-PR-PID-0001,Field,BPCS,AI,4-20 mA HART,"2-wire, loop powered",Input,BPCS,TBD,,,1oo1,TBD,TBD,TBD,,,,,,,,,,,,,,,
+2,LV-0201,LV-0201,0201,"Level control valve, line 3""-P-40204-A1-N",Valve position,Control valve,"3""-P-40204-A1-N",40-DD-02-PR-PID-0001,BPCS,Field,AO,4-20 mA HART,System,Output,BPCS,TBD,FC,,1oo1,0,100,%,,,,,,,,,,,,,,,

@@ -1,0 +1,204 @@
+{
+ "format": "pid-graph/1",
+ "sheets": [
+  {
+   "page": 1,
+   "number": "70-PID-0001",
+   "title": "Made-up test sheet",
+   "revision": "A",
+   "status": "issued for review"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "PT-7",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "PT-7",
+   "name": "",
+   "attributes": {
+    "location": "field"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "PIC-7",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "PIC-7",
+   "name": "",
+   "attributes": {
+    "location": "dcs"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "PY-7",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "PY-7",
+   "name": "",
+   "attributes": {
+    "location": "field"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "PV-7",
+   "type": "Component",
+   "kind": "control_valve",
+   "tag": "PV-7",
+   "name": "",
+   "attributes": {
+    "fail_position": "FC"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "LT-8",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "LT-8",
+   "name": "",
+   "attributes": {
+    "location": "field"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "LSLL-8",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "LSLL-8",
+   "name": "",
+   "attributes": {
+    "location": "sis"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "UX-8",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "UX-8",
+   "name": "",
+   "attributes": {
+    "location": "sis"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "MXS-8",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "MXS-8",
+   "name": "",
+   "attributes": {
+    "location": "panel"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "P-8",
+   "type": "Equipment",
+   "kind": "centrifugal_pump",
+   "tag": "P-8",
+   "name": "",
+   "attributes": {},
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  },
+  {
+   "id": "UA-8",
+   "type": "Instrument",
+   "kind": "",
+   "tag": "UA-8",
+   "name": "",
+   "attributes": {
+    "location": "local"
+   },
+   "provenance": [
+    {
+     "page": 1
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "type": "SIGNAL_TO",
+   "source": "PT-7",
+   "target": "PIC-7"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "PIC-7",
+   "target": "PY-7"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "PY-7",
+   "target": "PV-7"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "LT-8",
+   "target": "LSLL-8"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "LSLL-8",
+   "target": "UX-8"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "UX-8",
+   "target": "MXS-8"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "MXS-8",
+   "target": "P-8"
+  },
+  {
+   "type": "SIGNAL_TO",
+   "source": "UX-8",
+   "target": "UA-8"
+  }
+ ]
+}
