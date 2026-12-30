@@ -165,6 +165,21 @@ def test_empty_columns_are_hidden_in_the_io_list_only():
         assert {"segment", "cabinet", "channel"} <= hidden("io_list.xlsx", "IO List")
 
 
+def test_machine_without_a_tag():
+    g = json.load(open(MOT, encoding="utf-8"))
+    for n in g["nodes"]:
+        if n["type"] == "Equipment":
+            n.pop("tag", None)
+            n["name"] = n.get("name") or "Screw conveyor"
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "g.json")
+        json.dump(g, open(p, "w", encoding="utf-8"))
+        r = t.convert([p])
+    motors = [x for x in r["index"] if x["instrument_type"].startswith("Motor")]
+    assert motors and all(x["tag"].startswith("M-") for x in motors)
+    assert any("has no tag" in n[2] for n in r["notes"])
+
+
 SHEETS = os.path.join(ROOT, "examples", "datasheets", "sample-readings.json")
 
 

@@ -26,7 +26,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "1.6.1"
+VERSION = "1.6.2"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 INDEX_COLS = [
@@ -275,12 +275,15 @@ def read_graph(g, S, src):
         for i in (a, b):
             n = N[i]
             if n["type"] == "Equipment" and (src, i) not in S.dev:
-                S.add((src, i), tag=n["tag"], kind="motor", on=n["tag"], at=n.get("name") or "", **base(n))
+                t = n.get("tag") or "M-" + re.sub(r"\W+", "-", str(n.get("name") or i)).strip("-").upper()
+                if not n.get("tag"):
+                    S.note("Warning", t, f"{n.get('name') or i} has no tag on the P&ID: motor row named {t}, give it its real tag")
+                S.add((src, i), tag=t, kind="motor", on=t, at=n.get("name") or "", **base(n))
         S.sig.append(((src, a), (src, b)))
     for i, n in N.items():
         if n["type"] == "Equipment" and (src, i) not in S.dev and re.search(
                 "pump|compressor|blower|fan|agitator", n.get("kind") or ""):
-            S.note("Warning", n["tag"], "no signal to this machine and the reader does not record its "
+            S.note("Warning", n.get("tag") or n.get("name") or i, "no signal to this machine and the reader does not record its "
                    "driver: no motor I/O generated, add the row by hand if it is motor driven")
 
 
