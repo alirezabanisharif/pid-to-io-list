@@ -15,7 +15,7 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLS = ["cabinet", "rack", "slot", "channel", "card_type", "system", "is_circuit", "io_tag",
         "service_description", "signal_spec", "state", "remarks"]
-TYPES = ("AI", "AO", "DI", "DO")
+TYPES = ("AI", "RTD", "TC", "PULSE", "AO", "DI", "DO")
 CHECKS = {
     "C10": ("Every I/O signal has one channel", "Project"),
     "C11": ("One system per rack; IS and non-IS on separate cards",
@@ -121,7 +121,7 @@ def assign(index, io, cfg, hw, old_path=None):
     """Returns the register, the cards and the findings; fills the I/O List in place."""
     F = []
     say = lambda c, sev, item, text: F.append((c, sev, item, text))
-    size = lambda s, t: int(hw["channels"].get(s, hw["channels"]["default"])[t])
+    size = lambda s, t: int(dict(hw["channels"]["default"], **hw["channels"].get(s, {}))[t])
     sets = redundancy_sets(io, index) if hw["separate_redundant"] else defaultdict(list)
     todo, seen = {}, Counter(s["io_tag"] for s in io)
     for s in io:
@@ -304,7 +304,7 @@ def write_xlsx(res, path, drawings):
     wb.remove(wb.active)
     e.cover_sheet(wb, doc, "I/O ASSIGNMENT", num, doc["io_list_number"], drawings)
 
-    tint = {"AI": "CFE2F3", "AO": "D9EAD3", "DI": "FFF2CC", "DO": "F9D9C0"}
+    tint = {"AI": "CFE2F3", "RTD": "CFE2F3", "TC": "CFE2F3", "PULSE": "CFE2F3", "AO": "D9EAD3", "DI": "FFF2CC", "DO": "F9D9C0"}
     ns = int(hw["slots_per_rack"])
     ws = wb.create_sheet("Cabinet Layout")
     ws.column_dimensions["A"].width = 17

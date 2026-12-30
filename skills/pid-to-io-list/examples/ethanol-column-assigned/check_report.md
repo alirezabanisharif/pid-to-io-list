@@ -1,6 +1,6 @@
 # Check report
 
-pid_to_io.py 1.7.0. 42 index rows, 35 I/O signals: **6 errors, 44 warnings**.
+pid_to_io.py 1.6.1. 42 index rows, 35 I/O signals: **6 errors, 48 warnings**.
 
 ## Checks
 
@@ -15,6 +15,9 @@ pid_to_io.py 1.7.0. 42 index rows, 35 I/O signals: **6 errors, 44 warnings**.
 | C7 | Spare capacity per system and signal type | 0 | 0 | API RP 554:1995 2.4.5.9 (PLC), 2.5.2.9.1 (DCS); project specification overrides |
 | C8 | Every alarm set point has a priority and class | 0 | 4 | ANSI/ISA-18.2-2016 9.2.1 |
 | C9 | Data sheets and index agree | 0 | 0 | Project; data sheet forms per ISA-20-1981, ISA-TR20.00.01 |
+| C30 | A trip switch opens its circuit at the trip | 0 | 0 | Good practice: Kuphaldt, Electric Circuits IV, 6.5 |
+| C31 | Bus devices have a segment and the segment is not overloaded | 0 | 0 | Project; 32 per segment: SAMSON L454EN |
+| C32 | An emergency stop does not depend on the control system | 0 | 0 | Good practice: Bryan, Programmable Controllers, ch. 11 and 20 |
 | C10 | Every I/O signal has one channel | 0 | 0 | Project |
 | C11 | One system per rack; IS and non-IS on separate cards | 0 | 0 | IEC 61511-1:2003 11.2.4; IEC 60079-11 6.2.1 for the terminals |
 | C12 | Redundant and spare devices are not on one card | 0 | 0 | Common-mode failure of the input card: Instrument Engineers' Handbook (Liptak); IEC 61511-1:2003 9.5 |
@@ -24,12 +27,9 @@ pid_to_io.py 1.7.0. 42 index rows, 35 I/O signals: **6 errors, 44 warnings**.
 | C16 | Every relation has an action, and a valve trips to its fail position | 0 | 0 | Project |
 | C17 | Voting and reset are filled in for the SIS; cause and effect name the same SIF | 0 | 2 | IEC 61511-1:2003 clause 10 (safety requirements specification) |
 | C18 | The matrix and the P&ID hold the same relations | 0 | 0 | Project |
-| C19 | Loop diagram: minimum content filled in | 0 | 5 | ISA-5.4-1991 5.2 |
+| C19 | Loop diagram: minimum content filled in | 0 | 9 | ISA-5.4-1991 5.2 |
 | C20 | Loop data and I/O List hold the same signals and channels | 0 | 0 | Project |
 | C21 | A terminal and a pair are used once; IS and non-IS apart | 0 | 0 | Project; for IS and non-IS see IEC 60079-14 (text not consulted) |
-| C22 | Every signal runs in numbered cables with type and length | 0 | 0 | Project |
-| C23 | One cable number is one cable: same type and ends, enough pairs | 0 | 0 | Project |
-| C24 | Cable schedule and loop data hold the same cables | 0 | 0 | Project |
 
 ## Findings
 
@@ -42,15 +42,15 @@ pid_to_io.py 1.7.0. 42 index rows, 35 I/O signals: **6 errors, 44 warnings**.
 | Error | C5 | P-102A | sil_from_lopa missing: enter the value from the HAZOP/LOPA report |
 | Error | C5 | P-102B | sil_from_lopa missing: enter the value from the HAZOP/LOPA report |
 | Warning | C3 | FT-0101 | blank: installation_detail_no, location_plan_no |
-| Warning | C3 | FT-0202 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | FT-0202 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C3 | FV-0101 | blank: installation_detail_no, location_plan_no |
 | Warning | C3 | FV-0202 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | LG-0104 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | LG-0203 | blank: datasheet_no, installation_detail_no, location_plan_no |
-| Warning | C3 | LT-0104 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | LT-0104 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C3 | LT-0105 | blank: installation_detail_no, location_plan_no |
-| Warning | C3 | LT-0203 | blank: datasheet_no, installation_detail_no, location_plan_no |
-| Warning | C3 | LT-0204 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | LT-0203 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
+| Warning | C3 | LT-0204 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C3 | LV-0104 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | LV-0203 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PI-0112A | blank: datasheet_no, installation_detail_no, location_plan_no |
@@ -63,7 +63,7 @@ pid_to_io.py 1.7.0. 42 index rows, 35 I/O signals: **6 errors, 44 warnings**.
 | Warning | C3 | PI-0208B | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PSV-0107 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | PT-0103 | blank: installation_detail_no, location_plan_no |
-| Warning | C3 | PT-0201 | blank: datasheet_no, installation_detail_no, location_plan_no |
+| Warning | C3 | PT-0201 | blank: datasheet_no, installation_detail_no, location_plan_no, range_min, range_max, range_units |
 | Warning | C3 | PV-0201 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | TI-0206 | blank: datasheet_no, installation_detail_no, location_plan_no |
 | Warning | C3 | TT-0102 | blank: installation_detail_no, location_plan_no |
@@ -84,7 +84,12 @@ pid_to_io.py 1.7.0. 42 index rows, 35 I/O signals: **6 errors, 44 warnings**.
 | Warning | C19 | L-0104 | open: controller action (DIR or REV) |
 | Warning | C19 | L-0203 | open: controller action (DIR or REV) |
 | Warning | C19 | P-0201 | open: controller action (DIR or REV) |
+| Warning | C19 | P-101A | open: terminals at the device, field cable, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours |
+| Warning | C19 | P-101B | open: terminals at the device, field cable, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours |
+| Warning | C19 | P-102A | open: terminals at the device, field cable, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours |
+| Warning | C19 | P-102B | open: terminals at the device, field cable, marshalling terminals, screen, energy supply, terminals at the I/O card, core colours |
 | Warning | C19 | T-0102 | open: controller action (DIR or REV) |
+| Info | IO | DI | 8 of 8 digital inputs without NO or NC: it comes from the data sheets and the MCC interface |
 | Info | C6 | all | IS 15, non-IS 20, TBD 0 (TBD: protection_concept is blank) |
 | Info | C7 | BPCS AI | 7 used + 2 spare = 9 |
 | Info | C7 | BPCS AO | 6 used + 2 spare = 8 |

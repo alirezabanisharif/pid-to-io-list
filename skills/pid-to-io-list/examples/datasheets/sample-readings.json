@@ -101,7 +101,7 @@
     "hazardous_area": "Zone 2 IIA T3",
     "protection_concept": "Ex ia",
     "pid_drawing": "10-DD-01-PR-PID-0001",
-    "fail_or_normal_state": "Fail open",
+    "fail_position": "Fail open",
     "line_or_equipment": "4\"-P-10100-A1-N"
    }
   }

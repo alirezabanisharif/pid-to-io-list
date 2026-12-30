@@ -117,7 +117,7 @@ def draft(S, index, io):
             trip = trip and len(set(drawn)) < 2          # several limits drawn: which one trips is open
             for lim, (e, via) in ((x, y) for x in ([own] if own else drawn or [""]) for y in hit.items()):
                 t = D[e]["tag"]
-                fail = str(R.get(t, {}).get("fail_or_normal_state") or D[e]["fail"] or "")
+                fail = str(R.get(t, {}).get("fail_position") or D[e]["fail"] or "")
                 act = "TBD"
                 if is_logic(D[e]["func"]):
                     act = "TRIP"
@@ -154,13 +154,13 @@ def enrich(rows, index, io):
         e = r["effect"]
         r["effect_description"] = val([e], "service_description")
         r["effect_sif"], r["effect_sil"] = val([e], "sif_id"), val([e], "sil_from_lopa")
-        if e in R and R[e]["fail_or_normal_state"]:
-            r["fail_position"] = R[e]["fail_or_normal_state"]
+        if e in R and R[e]["fail_position"]:
+            r["fail_position"] = R[e]["fail_position"]
         o = [s for s in sig[e] if s["direction"] == "Output" and s["system"] == r["system"]]
         if not o and (m := re.match(r"through ([^;]+)", str(r["remarks"] or ""))):     # solenoid with its own tag
             o = [s for t in m.group(1).split(",") for s in sig[t.strip()] if s["direction"] == "Output"]
         trip = [s for s in o if s["io_tag"].endswith("-TRIP")]
-        want = {"ON": "-START", "OFF": "-STOP"}.get(str(r["action"]).upper(), "?")
+        want = {"ON": "-START", "OFF": "-STOP", "CL": "-CLOSE", "OP": "-OPEN"}.get(str(r["action"]).upper(), "?")
         o = trip or [s for s in o if s["io_tag"].endswith(want)] or o
         r["output_signal"] = "; ".join(s["io_tag"] for s in o)
         r["_in"] = bool(ss) and all(any(s["direction"] == "Input" and s["system"] == r["system"] for s in sig[t])

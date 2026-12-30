@@ -16,7 +16,7 @@ import re
 FORMAT = "datasheet-readings/1"
 RANGE = ("range_min", "range_max", "range_units")
 FIELDS = RANGE + ("alarm_LL", "alarm_L", "alarm_H", "alarm_HH", "instrument_type", "signal_spec",
-                  "hazardous_area", "protection_concept", "fail_or_normal_state")
+                  "hazardous_area", "protection_concept", "fail_position")
 CHECK_ONLY = ("pid_drawing", "line_or_equipment")       # the P&ID owns these: compared, never filled
 FAIL = {"fail closed": "FC", "fail close": "FC", "fail open": "FO", "fail last": "FL",
         "fail locked": "FL", "fail in place": "FL", "air to open": "FC", "air to close": "FO"}
@@ -36,7 +36,7 @@ def number(v):
 
 def tidy(field, v):
     v = v.strip() if isinstance(v, str) else v
-    if field == "fail_or_normal_state":
+    if field == "fail_position":
         return FAIL.get(str(v).lower(), str(v).upper() if len(str(v)) == 2 else v)
     return v
 
@@ -120,7 +120,7 @@ def apply(index, sheets, drafts, open_item):
                         r[k] = v
                         add(k, v, "filled")
                     elif not same(k, r[k], v):
-                        sev = "Error" if k == "fail_or_normal_state" else "Warning"
+                        sev = "Error" if k == "fail_position" else "Warning"
                         say(sev, f"{k} is '{r[k]}' in the index and '{v}' on the data sheet: index kept")
             if s.get("sil_capability"):
                 add("sil_capability", s["sil_capability"],

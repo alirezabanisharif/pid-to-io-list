@@ -1,43 +1,43 @@
-﻿tag,loop_number,measured_variable,function,service_description,instrument_type,pid_drawing,line_or_equipment,location,datasheet_no,installation_detail_no,location_plan_no,range_min,range_max,range_units,alarm_LL,alarm_L,alarm_H,alarm_HH,system,sif_id,sil_from_lopa,hazardous_area,protection_concept,status,revision,io_signals,signal_spec,fail_or_normal_state,redundancy,alarm_priority,alarm_class,also_used_by,sharing_justification,remarks
-FIC-0101,0101,F,IC,,DCS function,10-DD-01-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,
-FT-0101,0101,F,T,"Flow, line 4""-P-10100-A1-N",Flow transmitter,10-DD-01-PR-PID-0001,"4""-P-10100-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AI,,,1oo1,,,,,
-FV-0101,0101,F,V,"Flow control valve, line 4""-P-10100-A1-N",Control valve,10-DD-01-PR-PID-0001,"4""-P-10100-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FC,1oo1,,,,,
-TIC-0102,0102,T,IC,,DCS function,10-DD-01-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,
-TT-0102,0102,T,T,"Temperature, Ethanol column (C-101)",Temperature transmitter,10-DD-01-PR-PID-0001,C-101,Field,,,,,,,,,,,BPCS,,,,,IFD,B,AI,,,1oo1,,,,,
-TV-0102,0102,T,V,"Temperature control valve, line 4""-LPS-10120-A1-H",Control valve,10-DD-01-PR-PID-0001,"4""-LPS-10120-A1-H",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FC,1oo1,,,,,
-PI-0103,0103,P,I,,DCS function,10-DD-01-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,
-PT-0103,0103,P,T,"Pressure, line 12""-P-10101-A1-H",Pressure transmitter,10-DD-01-PR-PID-0001,"12""-P-10101-A1-H",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AI,,,1oo1,,,,,
-LG-0104,0104,L,G,"Level, Ethanol column (C-101)",Level gauge glass,10-DD-01-PR-PID-0001,C-101,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,
-LIC-0104,0104,L,IC,,DCS function,10-DD-01-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,
-LT-0104,0104,L,T,"Level, Ethanol column (C-101)",Level transmitter,10-DD-01-PR-PID-0001,C-101,Field,,,,,,,,TBD,TBD,,BPCS,,,,,IFD,B,AI,,,1oo1,,,,,
-LV-0104,0104,L,V,"Level control valve, line 3""-P-10114-A1-N",Control valve,10-DD-01-PR-PID-0001,"3""-P-10114-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FO,1oo1,,,,,
-LSLL-0105,0105,L,SLL,,SIS function,10-DD-01-PR-PID-0001,,SIS,,,,,,,,,,,SIS,,,,,IFD,B,none,,,,,,,,
-LT-0105,0105,L,T,"Level, Ethanol column (C-101)",Level transmitter,10-DD-01-PR-PID-0001,C-101,Field,,,,,,,TBD,,,,SIS,,,,,IFD,B,AI,,,,,,,,SIS: LSLL-0105
-I-0106,0106,,I,,Interlock (SIS logic),10-DD-01-PR-PID-0001,,SIS,,,,,,,,,,,SIS,,,,,IFD,B,none,,,,,,,,
-PSV-0107,0107,PS,V,"Pressure relief, line 4""-PRV-10104-A1",Relief valve,10-DD-01-PR-PID-0001,"4""-PRV-10104-A1",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,"set 3.5 barg, 3 L 4, FIRE / CW FAIL"
-PI-0112A,0112A,P,I,"Pressure, Bottoms pumps P-102A/B",Pressure indicator,10-DD-01-PR-PID-0001,P-102A,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,
-PI-0112B,0112B,P,I,"Pressure, Bottoms pumps P-102A/B (P-102B)",Pressure indicator,10-DD-01-PR-PID-0001,P-102B,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,
-PI-0113A,0113A,P,I,"Pressure, line 2""-P-10111-A1-N",Pressure indicator,10-DD-01-PR-PID-0001,"2""-P-10111-A1-N",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,
-PI-0113B,0113B,P,I,"Pressure, line 2""-P-10113-A1-N",Pressure indicator,10-DD-01-PR-PID-0001,"2""-P-10113-A1-N",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,
-PIC-0201,0201,P,IC,,DCS function,10-DD-01-PR-PID-0002,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,
-PT-0201,0201,P,T,"Pressure, line 2""-P-10103-A1-N",Pressure transmitter,10-DD-01-PR-PID-0002,"2""-P-10103-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AI,,,1oo1,,,,,
-PV-0201,0201,P,V,"Pressure control valve, line 2""-P-10103-A1-N",Control valve,10-DD-01-PR-PID-0002,"2""-P-10103-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FO,1oo1,,,,,
-FIC-0202,0202,F,IC,,DCS function,10-DD-01-PR-PID-0002,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,
-FT-0202,0202,F,T,"Flow, line 3""-P-10110-A1-N",Flow transmitter,10-DD-01-PR-PID-0002,"3""-P-10110-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AI,,,1oo1,,,,,
-FV-0202,0202,F,V,"Flow control valve, line 3""-P-10110-A1-N",Control valve,10-DD-01-PR-PID-0002,"3""-P-10110-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FC,1oo1,,,,,
-LG-0203,0203,L,G,"Level, Reflux drum (D-101)",Level gauge glass,10-DD-01-PR-PID-0002,D-101,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,
-LIC-0203,0203,L,IC,,DCS function,10-DD-01-PR-PID-0002,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,
-LT-0203,0203,L,T,"Level, Reflux drum (D-101)",Level transmitter,10-DD-01-PR-PID-0002,D-101,Field,,,,,,,,TBD,TBD,,BPCS,,,,,IFD,B,AI,,,1oo1,,,,,
-LV-0203,0203,L,V,"Level control valve, line 2""-P-10111-A1-N",Control valve,10-DD-01-PR-PID-0002,"2""-P-10111-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FC,1oo1,,,,,
-LSLL-0204,0204,L,SLL,,SIS function,10-DD-01-PR-PID-0002,,SIS,,,,,,,,,,,SIS,,,,,IFD,B,none,,,,,,,,
-LT-0204,0204,L,T,"Level, Reflux drum (D-101)",Level transmitter,10-DD-01-PR-PID-0002,D-101,Field,,,,,,,TBD,,,,SIS,,,,,IFD,B,AI,,,,,,,,SIS: LSLL-0204
-I-0205,0205,,I,,Interlock (SIS logic),10-DD-01-PR-PID-0002,,SIS,,,,,,,,,,,SIS,,,,,IFD,B,none,,,,,,,,
-TI-0206,0206,T,I,"Temperature, line 8""-CWR-10131-A1",Temperature indicator,10-DD-01-PR-PID-0002,"8""-CWR-10131-A1",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,
-PI-0207A,0207A,P,I,"Pressure, Reflux pumps P-101A/B",Pressure indicator,10-DD-01-PR-PID-0002,P-101A,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,
-PI-0207B,0207B,P,I,"Pressure, Reflux pumps P-101A/B (P-101B)",Pressure indicator,10-DD-01-PR-PID-0002,P-101B,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,
-PI-0208A,0208A,P,I,"Pressure, line 2""-P-10106-A1-N",Pressure indicator,10-DD-01-PR-PID-0002,"2""-P-10106-A1-N",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,
-PI-0208B,0208B,P,I,"Pressure, line 2""-P-10108-A1-N",Pressure indicator,10-DD-01-PR-PID-0002,"2""-P-10108-A1-N",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,
-P-101A,,,,"Motor, Reflux pumps P-101A/B",Motor (MCC interface),10-DD-01-PR-PID-0002,P-101A,Field,,,,,,,,,,,BPCS,,,,,IFD,B,RUN:DI; FLT:DI; START:DO; STOP:DO; TRIP:DO@SIS,,,1oo1,,,,,tripped by I-0205
-P-101B,,,,"Motor, Reflux pumps P-101A/B (P-101B)",Motor (MCC interface),10-DD-01-PR-PID-0002,P-101B,Field,,,,,,,,,,,BPCS,,,,,IFD,B,RUN:DI; FLT:DI; START:DO; STOP:DO; TRIP:DO@SIS,,,1oo1,,,,,tripped by I-0205
-P-102A,,,,"Motor, Bottoms pumps P-102A/B",Motor (MCC interface),10-DD-01-PR-PID-0001,P-102A,Field,,,,,,,,,,,BPCS,,,,,IFD,B,RUN:DI; FLT:DI; START:DO; STOP:DO; TRIP:DO@SIS,,,1oo1,,,,,tripped by I-0106
-P-102B,,,,"Motor, Bottoms pumps P-102A/B (P-102B)",Motor (MCC interface),10-DD-01-PR-PID-0001,P-102B,Field,,,,,,,,,,,BPCS,,,,,IFD,B,RUN:DI; FLT:DI; START:DO; STOP:DO; TRIP:DO@SIS,,,1oo1,,,,,tripped by I-0106
+﻿tag,loop_number,measured_variable,function,service_description,instrument_type,pid_drawing,line_or_equipment,location,datasheet_no,installation_detail_no,location_plan_no,range_min,range_max,range_units,alarm_LL,alarm_L,alarm_H,alarm_HH,system,sif_id,sil_from_lopa,hazardous_area,protection_concept,status,revision,io_signals,signal_spec,fail_position,contact,redundancy,alarm_priority,alarm_class,also_used_by,sharing_justification,set_point,power_supply,segment,interlock,remarks
+FIC-0101,0101,F,IC,,DCS function,10-DD-01-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,,,,,,
+FT-0101,0101,F,T,"Flow, line 4""-P-10100-A1-N",Flow transmitter,10-DD-01-PR-PID-0001,"4""-P-10100-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AI,,,,1oo1,,,,,,,,,
+FV-0101,0101,F,V,"Flow control valve, line 4""-P-10100-A1-N",Control valve,10-DD-01-PR-PID-0001,"4""-P-10100-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FC,,1oo1,,,,,,,,,
+TIC-0102,0102,T,IC,,DCS function,10-DD-01-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,,,,,,
+TT-0102,0102,T,T,"Temperature, Ethanol column (C-101)",Temperature transmitter,10-DD-01-PR-PID-0001,C-101,Field,,,,,,,,,,,BPCS,,,,,IFD,B,AI,,,,1oo1,,,,,,,,,
+TV-0102,0102,T,V,"Temperature control valve, line 4""-LPS-10120-A1-H",Control valve,10-DD-01-PR-PID-0001,"4""-LPS-10120-A1-H",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FC,,1oo1,,,,,,,,,
+PI-0103,0103,P,I,,DCS function,10-DD-01-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,,,,,,
+PT-0103,0103,P,T,"Pressure, line 12""-P-10101-A1-H",Pressure transmitter,10-DD-01-PR-PID-0001,"12""-P-10101-A1-H",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AI,,,,1oo1,,,,,,,,,
+LG-0104,0104,L,G,"Level, Ethanol column (C-101)",Level gauge glass,10-DD-01-PR-PID-0001,C-101,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,
+LIC-0104,0104,L,IC,,DCS function,10-DD-01-PR-PID-0001,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,,,,,,
+LT-0104,0104,L,T,"Level, Ethanol column (C-101)",Level transmitter,10-DD-01-PR-PID-0001,C-101,Field,,,,,,,,TBD,TBD,,BPCS,,,,,IFD,B,AI,,,,1oo1,,,,,,,,,
+LV-0104,0104,L,V,"Level control valve, line 3""-P-10114-A1-N",Control valve,10-DD-01-PR-PID-0001,"3""-P-10114-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FO,,1oo1,,,,,,,,,
+LSLL-0105,0105,L,SLL,,SIS function,10-DD-01-PR-PID-0001,,SIS,,,,,,,,,,,SIS,,,,,IFD,B,none,,,,,,,,,,,,,
+LT-0105,0105,L,T,"Level, Ethanol column (C-101)",Level transmitter,10-DD-01-PR-PID-0001,C-101,Field,,,,,,,TBD,,,,SIS,,,,,IFD,B,AI,,,,,,,,,,,,I-0106@SIS,SIS: LSLL-0105
+I-0106,0106,,I,,Interlock (SIS logic),10-DD-01-PR-PID-0001,,SIS,,,,,,,,,,,SIS,,,,,IFD,B,none,,,,,,,,,,,,,
+PSV-0107,0107,PS,V,"Pressure relief, line 4""-PRV-10104-A1",Relief valve,10-DD-01-PR-PID-0001,"4""-PRV-10104-A1",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,"set 3.5 barg, 3 L 4, FIRE / CW FAIL"
+PI-0112A,0112A,P,I,"Pressure, Bottoms pumps P-102A/B",Pressure indicator,10-DD-01-PR-PID-0001,P-102A,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,
+PI-0112B,0112B,P,I,"Pressure, Bottoms pumps P-102A/B (P-102B)",Pressure indicator,10-DD-01-PR-PID-0001,P-102B,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,
+PI-0113A,0113A,P,I,"Pressure, line 2""-P-10111-A1-N",Pressure indicator,10-DD-01-PR-PID-0001,"2""-P-10111-A1-N",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,
+PI-0113B,0113B,P,I,"Pressure, line 2""-P-10113-A1-N",Pressure indicator,10-DD-01-PR-PID-0001,"2""-P-10113-A1-N",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,
+PIC-0201,0201,P,IC,,DCS function,10-DD-01-PR-PID-0002,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,,,,,,
+PT-0201,0201,P,T,"Pressure, line 2""-P-10103-A1-N",Pressure transmitter,10-DD-01-PR-PID-0002,"2""-P-10103-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AI,,,,1oo1,,,,,,,,,
+PV-0201,0201,P,V,"Pressure control valve, line 2""-P-10103-A1-N",Control valve,10-DD-01-PR-PID-0002,"2""-P-10103-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FO,,1oo1,,,,,,,,,
+FIC-0202,0202,F,IC,,DCS function,10-DD-01-PR-PID-0002,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,,,,,,
+FT-0202,0202,F,T,"Flow, line 3""-P-10110-A1-N",Flow transmitter,10-DD-01-PR-PID-0002,"3""-P-10110-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AI,,,,1oo1,,,,,,,,,
+FV-0202,0202,F,V,"Flow control valve, line 3""-P-10110-A1-N",Control valve,10-DD-01-PR-PID-0002,"3""-P-10110-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FC,,1oo1,,,,,,,,,
+LG-0203,0203,L,G,"Level, Reflux drum (D-101)",Level gauge glass,10-DD-01-PR-PID-0002,D-101,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,
+LIC-0203,0203,L,IC,,DCS function,10-DD-01-PR-PID-0002,,DCS,,,,,,,,,,,BPCS,,,,,IFD,B,none,,,,,,,,,,,,,
+LT-0203,0203,L,T,"Level, Reflux drum (D-101)",Level transmitter,10-DD-01-PR-PID-0002,D-101,Field,,,,,,,,TBD,TBD,,BPCS,,,,,IFD,B,AI,,,,1oo1,,,,,,,,,
+LV-0203,0203,L,V,"Level control valve, line 2""-P-10111-A1-N",Control valve,10-DD-01-PR-PID-0002,"2""-P-10111-A1-N",Field,,,,,,,,,,,BPCS,,,,,IFD,B,AO,,FC,,1oo1,,,,,,,,,
+LSLL-0204,0204,L,SLL,,SIS function,10-DD-01-PR-PID-0002,,SIS,,,,,,,,,,,SIS,,,,,IFD,B,none,,,,,,,,,,,,,
+LT-0204,0204,L,T,"Level, Reflux drum (D-101)",Level transmitter,10-DD-01-PR-PID-0002,D-101,Field,,,,,,,TBD,,,,SIS,,,,,IFD,B,AI,,,,,,,,,,,,I-0205@SIS,SIS: LSLL-0204
+I-0205,0205,,I,,Interlock (SIS logic),10-DD-01-PR-PID-0002,,SIS,,,,,,,,,,,SIS,,,,,IFD,B,none,,,,,,,,,,,,,
+TI-0206,0206,T,I,"Temperature, line 8""-CWR-10131-A1",Temperature indicator,10-DD-01-PR-PID-0002,"8""-CWR-10131-A1",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,
+PI-0207A,0207A,P,I,"Pressure, Reflux pumps P-101A/B",Pressure indicator,10-DD-01-PR-PID-0002,P-101A,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,
+PI-0207B,0207B,P,I,"Pressure, Reflux pumps P-101A/B (P-101B)",Pressure indicator,10-DD-01-PR-PID-0002,P-101B,Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,
+PI-0208A,0208A,P,I,"Pressure, line 2""-P-10106-A1-N",Pressure indicator,10-DD-01-PR-PID-0002,"2""-P-10106-A1-N",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,
+PI-0208B,0208B,P,I,"Pressure, line 2""-P-10108-A1-N",Pressure indicator,10-DD-01-PR-PID-0002,"2""-P-10108-A1-N",Field,,,,,,,,,,,,,,,,IFD,B,none,,,,,,,,,,,,,
+P-101A,,,,"Motor, Reflux pumps P-101A/B",Motor (MCC interface),10-DD-01-PR-PID-0002,P-101A,Field,,,,,,,,,,,BPCS,,,,,IFD,B,RUN:DI; FLT:DI; START:DO; STOP:DO; TRIP:DO@SIS,,,,1oo1,,,,,,,,I-0205@SIS,tripped by I-0205
+P-101B,,,,"Motor, Reflux pumps P-101A/B (P-101B)",Motor (MCC interface),10-DD-01-PR-PID-0002,P-101B,Field,,,,,,,,,,,BPCS,,,,,IFD,B,RUN:DI; FLT:DI; START:DO; STOP:DO; TRIP:DO@SIS,,,,1oo1,,,,,,,,I-0205@SIS,tripped by I-0205
+P-102A,,,,"Motor, Bottoms pumps P-102A/B",Motor (MCC interface),10-DD-01-PR-PID-0001,P-102A,Field,,,,,,,,,,,BPCS,,,,,IFD,B,RUN:DI; FLT:DI; START:DO; STOP:DO; TRIP:DO@SIS,,,,1oo1,,,,,,,,I-0106@SIS,tripped by I-0106
+P-102B,,,,"Motor, Bottoms pumps P-102A/B (P-102B)",Motor (MCC interface),10-DD-01-PR-PID-0001,P-102B,Field,,,,,,,,,,,BPCS,,,,,IFD,B,RUN:DI; FLT:DI; START:DO; STOP:DO; TRIP:DO@SIS,,,,1oo1,,,,,,,,I-0106@SIS,tripped by I-0106

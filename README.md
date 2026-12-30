@@ -18,7 +18,7 @@ The Excel files are laid out the way an EPC contractor issues them: a cover with
 
 ![I/O List](skills/pid-to-io-list/images/io-list.png)
 
-*I/O List of the same unit. [Excel](skills/pid-to-io-list/examples/ethanol-column/io_list.xlsx)*
+*I/O List of the same unit. Every row says what its signal is, where it comes from and goes to, who powers it, its range and the interlock it takes part in. An open range is orange. [Excel](skills/pid-to-io-list/examples/ethanol-column/io_list.xlsx)*
 
 | Cover | I/O summary |
 |---|---|
@@ -94,7 +94,7 @@ python3 scripts/pid_to_io.py sheet1_model.json sheet2_model.json --out out/
 | `io_summary.csv` | Counts by system, signal type and IS / non-IS, with spares |
 | `io_assignment.xlsx` / `.csv` | With `--assign`: cabinet layout, channel list with spares, cabinet sizing |
 | `cause_effect.xlsx` / `.csv` | With `--cause-effect`: matrix, list of relations, open items |
-| `check_report.md` | Findings of checks C1 to C24, each with its clause |
+| `check_report.md` | Findings of checks C1 to C21 and C30 to C32, each with its clause |
 
 ## Working with it
 
@@ -112,16 +112,20 @@ The Excel lists hold a hidden row with the field names above the header; leave i
 
 ## Signals
 
-The default mapping (`scripts/config/default.json`) gives a transmitter one AI, a control valve one AO, a field switch one DI, an on/off valve one DO and two DI, and a motor its MCC signals. Change it for a project with `--config project.json`, or for one device in the `io_signals` column:
+The default mapping (`scripts/config/default.json`) gives a transmitter one AI, a control valve one AO, a field switch one DI, an on/off valve one DO and two DI, a motor-operated valve an open and a close command and two DI, and a motor its MCC signals. What the P&ID draws with its own tag (a solenoid, a position switch, a run contact, an I/P converter) gets its own row and is not counted twice. Change it for a project with `--config project.json`, or for one device in the `io_signals` column:
 
 ```
 AI                      one signal, tagged as the instrument
 DO; ZSO:DI; ZSC:DI      XV-201, XV-201-ZSO, XV-201-ZSC
 TRIP:DO@SIS             this signal belongs to the SIS
+RTD, TC, PULSE          sensor wired direct, or a pulse input: cards of their own
+SL                      serial, fieldbus or network signal: counted, takes no channel
 none                    no I/O
 ```
 
 An LSLL drawn as a DCS or SIS bubble is a software limit on a transmitter, so it gets no DI.
+
+Three checks look at the wiring behind the signals: a trip switch whose contact closes at the trip hides a broken wire (C30), a bus segment without a number or with too many devices (C31), and an emergency stop that runs through the control system (C32). NO and NC mean the contact at rest, not its state in normal operation.
 
 ## What it does not do
 

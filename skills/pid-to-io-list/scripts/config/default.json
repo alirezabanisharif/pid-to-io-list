@@ -4,24 +4,40 @@
     "switch": "DI",
     "control_valve": "AO",
     "onoff_valve": "DO; ZSO:DI; ZSC:DI",
+    "motor_valve": "OPEN:DO; CLOSE:DO; ZSO:DI; ZSC:DI",
     "motor": "RUN:DI; FLT:DI; START:DO; STOP:DO",
     "solenoid": "DO",
-  "speed": "AO",
-  "converter": "AO",
-  "contact": "DO",
-  "annunciator": "DO",
-  "motor_speed": "SPEED:AO",
-  "motor_trip": "TRIP:DO@SIS"
+    "speed": "AO",
+    "converter": "AO",
+    "contact": "DO",
+    "annunciator": "DO",
+    "motor_speed": "SPEED:AO",
+    "motor_trip": "TRIP:DO@SIS"
   },
   "signal_spec": {
     "AI": "4-20 mA HART",
+    "RTD": "Pt100, 3-wire",
+    "TC": "Thermocouple, type per data sheet",
+    "SL": "Serial or bus link",
+    "PULSE": "Pulse, per data sheet",
     "AO": "4-20 mA HART",
     "DI": "24 VDC, dry contact",
     "DO": "24 VDC",
     "motor AO": "4-20 mA",
-  "motor DI": "24 VDC, dry contact from MCC",
+    "motor DI": "24 VDC, dry contact from MCC",
     "motor DO": "24 VDC, interposing relay in MCC"
   },
+  "power_supply": {
+    "AI": "2-wire, loop powered",
+    "AO": "System",
+    "DI": "System",
+    "DO": "System",
+    "motor DI": "System",
+    "motor DO": "System, relay in MCC"
+  },
+  "output_range": ["0", "100", "%"],
+  "segment_devices": 32,
+  "emergency_stop": ["EPB", "ESB", "EMS"],
   "logic_letters": {
     "trip": ["I", "IS"],
     "other": ["UC", "US", "UY"]
@@ -29,10 +45,6 @@
   "motor_system": "BPCS",
   "spare_percent": {
     "default": 20
-  },
-  "cables": {
-    "length_allowance_percent": 10,
-    "spare_pair_percent": 20
   },
   "document": {
     "company": "",
@@ -46,8 +58,6 @@
     "assignment_number": "",
     "cause_effect_number": "",
     "loop_diagram_number": "",
-    "cable_schedule_number": "",
-    "wiring_diagram_number": "",
     "revisions": []
   }
 }
