@@ -34,7 +34,7 @@ def loops(S, index, io):
     """Loops with field wiring: id -> title, signals, functions, links to other loops."""
     from cause_effect import WORDS, is_logic, limit_of
     from pid_to_io import SOFTWARE, connect, split_tag
-    D, _, out, inn = connect(S)
+    D, _, out, inn, _ = connect(S)
     R = {r["tag"]: r for r in index}
     soft = lambda i: D[i]["loc"] in SOFTWARE
     motor = lambda i: D[i]["kind"] == "motor"

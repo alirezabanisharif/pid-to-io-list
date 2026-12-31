@@ -180,6 +180,50 @@ def test_machine_without_a_tag():
     assert any("has no tag" in n[2] for n in r["notes"])
 
 
+def junction_graph():
+    """Two PLC panels with a data link, and a junction diamond joining a field switch,
+    a status switch, the panel and the pump."""
+    inst = lambda tag, loc="field": {"id": tag, "type": "Instrument", "tag": tag, "attributes": {"location": loc}}
+    nodes = [inst("HS-1B"), inst("XC-1B", "plc"), inst("XC-1A", "plc"), inst("HS-1A"), inst("YSX-1A"),
+             {"id": "J1", "type": "Instrument", "attributes": {"location": "field"}},
+             {"id": "PU-1", "type": "Equipment", "tag": "PU-1", "kind": "centrifugal_pump"},
+             inst("FIT-9")]
+    sig = lambda a, b, k="electric": {"source": a, "target": b, "type": "SIGNAL_TO", "attributes": {"kind": k}}
+    edges = [sig("HS-1B", "XC-1B"), sig("XC-1B", "XC-1A", "software"), sig("XC-1A", "J1"),
+             sig("HS-1A", "J1"), sig("J1", "YSX-1A"), sig("J1", "PU-1")]
+    return {"format": "pid-graph/1", "sheets": [{"page": 1, "number": "D-1"}], "nodes": nodes, "edges": edges}
+
+
+def convert_graph(g, scope="typical"):
+    cfg = t.load_config()
+    cfg["io_scope"] = scope
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "g.json")
+        json.dump(g, open(p, "w", encoding="utf-8"))
+        return t.convert([p], cfg=cfg)
+
+
+def test_junction_joins_every_line():
+    r = convert_graph(junction_graph())
+    assert row(r, "HS-1A")["system"] == "BPCS", "a switch on the junction is wired to the panel"
+    assert row(r, "YSX-1A")["system"] == "BPCS", "however the reader drew the line"
+
+
+def test_data_link_between_two_panels():
+    r = convert_graph(junction_graph())
+    for tag in ("XC-1A", "XC-1B"):
+        assert [x[1] for x in io(r, tag)] == ["SL"], tag
+
+
+def test_drawn_scope_lists_only_drawn_signals():
+    r = convert_graph(junction_graph(), "drawn")
+    assert [x[1] for x in io(r, "PU-1")] == ["DO"], "one drawn command line, one command"
+    assert not io(r, "FIT-9"), "no signal drawn: probable, not in the I/O List"
+    assert any(p[0] == "FIT-9" for p in r["probable"]) and any(p[0] == "PU-1" for p in r["probable"])
+    typical = convert_graph(junction_graph())
+    assert len(io(typical, "PU-1")) > 1, "the default keeps the motor typical"
+
+
 SHEETS = os.path.join(ROOT, "examples", "datasheets", "sample-readings.json")
 
 

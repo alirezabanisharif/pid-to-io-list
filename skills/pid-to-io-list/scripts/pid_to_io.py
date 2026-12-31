@@ -26,7 +26,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-VERSION = "1.6.2"
+VERSION = "1.6.3"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 INDEX_COLS = [
@@ -63,7 +63,8 @@ ANALOG_IN = ("AI", "RTD", "TC", "PULSE")
 MEANING = {"RUN": "Running", "FLT": "Fault / tripped", "REM": "Remote selected", "START": "Start command",
            "STOP": "Stop command", "TRIP": "Trip command", "SPEED": "Speed reference", "OPEN": "Open command",
            "CLOSE": "Close command", "ZSO": "Open position", "ZSC": "Closed position", "POS": "Position feedback",
-           "FWD": "Start forward", "REV": "Start reverse", "RUNF": "Running forward", "RUNR": "Running reverse"}
+           "FWD": "Start forward", "REV": "Start reverse", "RUNF": "Running forward", "RUNR": "Running reverse",
+           "CMD": "Start / stop command", "COM": "Data link"}
 SYSTEMS = {"BPCS", "SIS", "F&G", "Package"}
 SOFTWARE = {"DCS", "PLC", "SIS", "Computer"}         # shared functions: no field wiring
 
@@ -139,6 +140,7 @@ class Sheetset:
 
     def __init__(self):
         self.dev, self.sig, self.notes, self.texts = {}, [], [], []      # texts: notes printed on the P&ID
+        self.kind = {}                                  # (a, b) -> signal kind as drawn (electric, software, ...)
 
     def note(self, sev, tag, text):
         if (sev, tag, text) not in self.notes:
@@ -213,6 +215,7 @@ def read_model(m, S, src):
     S.texts += [(base["drawing"], t) for t in m.get("notes", [])]
     for s in m["signals"]:
         S.sig.append((key(s["a"]), key(s["b"])))
+        S.kind[(key(s["a"]), key(s["b"]))] = s.get("kind") or ""
 
 
 def read_graph(g, S, src):
@@ -264,13 +267,35 @@ def read_graph(g, S, src):
                   alarms="/".join(al) if isinstance(al, list) else al,
                   extra=", ".join(str(at[k]) for k in ("set", "size", "case") if at.get(k)), **base(n))
     lines = [(e["source"], e["target"]) for e in g["edges"] if e["type"] == "SIGNAL_TO"]
+    kind = {(e["source"], e["target"]): (e.get("attributes") or {}).get("kind") or e.get("kind") or ""
+            for e in g["edges"] if e["type"] == "SIGNAL_TO"}
     if any(j in ab for ab in lines for j in joints):    # a joint has no number, so it is no device: join what it joins
         S.note("Warning", "(no number)", f"{len(joints)} signal symbol(s) without a number: read as a junction of the signals. "
                "If it is an interlock, number it on the P&ID so that it gets its own row and its cause and effect")
+    system = lambda i: (N[i].get("attributes") or {}).get("location") in ("dcs", "plc", "sis")
+    takes = lambda i: N[i]["type"] in ("Equipment", "Component") or (
+        N[i]["type"] == "Instrument" and re.search("[CYVK]", letters(split_tag(N[i].get("tag") or "")[0] or "")[1] or ""))
     for j in joints:
+        # Every line that meets a junction is joined to every other one, whichever way the reader drew it:
+        # what was drawn into and out of it is kept, and a control system and a field device meeting there
+        # are joined the way the signal runs (sensor or switch to the system, system to what it drives).
         a, b = [x for x, y in lines if y == j and x != j], [y for x, y in lines if x == j and y != j]
         lines = [(x, y) for x, y in lines if j not in (x, y)]
-        lines += [(x, y) for x in dict.fromkeys(a) for y in dict.fromkeys(b) if x != y and (x, y) not in lines]
+        pairs = [(x, y) for x in dict.fromkeys(a) for y in dict.fromkeys(b) if x != y]
+        every = list(dict.fromkeys(a + b))
+        for x in every:
+            for y in every:
+                if x == y or (x, y) in pairs or (y, x) in pairs:
+                    continue
+                if system(y) and not system(x) and not takes(x):
+                    pairs.append((x, y))
+                elif system(x) and not system(y) and takes(y):
+                    pairs.append((x, y))
+                elif not system(x) and not system(y) and N[y]["type"] == "Equipment" and N[x]["type"] != "Equipment":
+                    pairs.append((x, y))
+        lines += [p for p in pairs if p not in lines]
+        for x, y in pairs:
+            kind.setdefault((x, y), kind.get((x, j)) or kind.get((j, y)) or "")
     for a, b in lines:
         for i in (a, b):
             n = N[i]
@@ -280,6 +305,7 @@ def read_graph(g, S, src):
                     S.note("Warning", t, f"{n.get('name') or i} has no tag on the P&ID: motor row named {t}, give it its real tag")
                 S.add((src, i), tag=t, kind="motor", on=t, at=n.get("name") or "", **base(n))
         S.sig.append(((src, a), (src, b)))
+        S.kind[((src, a), (src, b))] = kind.get((a, b), "")
     for i, n in N.items():
         if n["type"] == "Equipment" and (src, i) not in S.dev and re.search(
                 "pump|compressor|blower|fan|agitator", n.get("kind") or ""):
@@ -311,21 +337,30 @@ def connect(S):
         ident[k] = ("fn", d["tag"], d["loc"]) if d["loc"] in SOFTWARE or d["kind"] == "motor" else k
         group.setdefault(ident[k], []).append(d)
     D = {i: g[0] for i, g in group.items()}
-    out, inn = defaultdict(set), defaultdict(set)
+    out, inn, link = defaultdict(set), defaultdict(set), defaultdict(set)
     for a, b in S.sig:
         if a in ident and b in ident:
             out[ident[a]].add(ident[b])
             inn[ident[b]].add(ident[a])
+            x, y = ident[a], ident[b]
+            # A data link drawn between two programmable controllers (each diamond-in-square bubble is a
+            # controller of its own) is a communication port at each end. Software links between functions
+            # of one DCS or between DCS and SIS bubbles are configuration, not I/O.
+            if S.kind.get((a, b)) == "software" and D[x]["loc"] == "PLC" == D[y]["loc"] and D[x]["tag"] != D[y]["tag"]:
+                link[x].add(D[y]["tag"])
+                link[y].add(D[x]["tag"])
         else:
             S.note("Warning", "(signal)", "a signal starts or ends on something that is not an instrument")
-    return D, group, out, inn
+    return D, group, out, inn, link
 
 
 def build_index(S, cfg):
     """One draft row per device. Bubbles of one shared function (DCS, PLC, SIS)
     repeated on the drawings are one device; a physical device drawn twice under
     one tag stays two rows, so C2 reports it."""
-    D, group, out, inn = connect(S)
+    D, group, out, inn, link = connect(S)
+    drawn = cfg.get("io_scope") == "drawn"
+    S.probable = getattr(S, "probable", [])
 
     soft = lambda i: D[i]["loc"] in SOFTWARE
     final = lambda i: D[i]["kind"] in ("control_valve", "onoff_valve", "solenoid", "motor")
@@ -406,6 +441,10 @@ def build_index(S, cfg):
         bpcs = near - sis
         if ro == "software":
             system = sys_of(i)
+            if link[i]:
+                peers = sorted(link[i])
+                sigs = "; ".join(f"COM{n + 1 if len(peers) > 1 else ''}:SL" for n in range(len(peers)))
+                rem.append("data link to " + ", ".join(peers))
             if system == "BPCS" and reaches_final(i) and any(D[j]["loc"] == "SIS" for j in inn[i]):
                 also = "SIS"
                 rem.append(f"in the trip path of {tags(j for j in inn[i] if D[j]['loc'] == 'SIS')}")
@@ -430,6 +469,25 @@ def build_index(S, cfg):
                 sigs = ""
                 rem.append("local start/stop only, no control system on the P&ID")
                 S.note("Info", d["tag"], "hard-wired to its local switches, no signal to a control system drawn: no I/O generated")
+            elif drawn:
+                # Only what the P&ID draws: one command for a line from a control system to the machine
+                # (direct or through a junction), plus a drawn trip or speed signal. The rest of the motor
+                # typical is listed as probable, not as I/O.
+                direct = {j for j in inn[i] if soft(j)}
+                typical = sigs
+                if direct:
+                    keep = ["CMD:DO"] + [p for p in sigs.split("; ") if p.split(":")[0] in ("TRIP", "SPEED")
+                                         and (p.split(":")[0] != "SPEED" or any(soft(j) and role(D[j]["func"], D[j]["kind"], "Field")
+                                                                                == "speed" for j in direct))]
+                    sigs = "; ".join(keep)
+                else:
+                    drive = sorted(D[j]["tag"] for j in inn[i] if not soft(j))
+                    sigs = ""
+                    if drive:
+                        rem.append(f"commanded through {', '.join(drive)}: its I/O is listed under that tag")
+                left = [p for p in typical.split("; ") if p and p not in sigs.split("; ")]
+                if left:
+                    S.probable.append((d["tag"], "; ".join(left), "motor typical, not drawn on the P&ID"))
         elif ro in ("relief", "regulator"):
             rem.append(d["extra"] or "self-acting, no signal")
         else:
@@ -473,7 +531,11 @@ def build_index(S, cfg):
             if ro in ("unknown", "local_controller"):
                 S.note("Warning", d["tag"], f"no default signal mapping for '{d['func']}': "
                        "fill io_signals in the index")
-            if sigs and not near:
+            if sigs and not near and drawn:
+                S.probable.append((d["tag"], sigs, "no signal to a control system drawn"))
+                rem.append(f"probable I/O {sigs}: no signal to a control system drawn, confirm")
+                sigs = ""
+            elif sigs and not near:
                 S.note("Warning", d["tag"], "generates I/O but no signal to or from a shared function is "
                        "drawn on the P&ID: system left blank")
         what = VARIABLE.get(mv[:1], "")
@@ -830,7 +892,7 @@ def write_csv(path, cols, rows):
 
 
 def report(index, io, summary, findings, notes, cfg, log=(), assignment=None, checks=None,
-           cause_effect=None):
+           cause_effect=None, probable=()):
     n = Counter(f["severity"] for f in findings)
     esc = lambda s: str(s).replace("|", "\\|")
     L = ["# Check report", "",
@@ -855,6 +917,12 @@ def report(index, io, summary, findings, notes, cfg, log=(), assignment=None, ch
           "|---|---|---|---|---|---|"]
     L += [f"| {s['system']} | {s['signal_type']} | {s['is_circuit']} | {s['used']} | {s['spare']} "
           f"| {s['total']} |" for s in summary]
+    if probable:
+        L += ["", "## Probable I/O, not in the I/O List", "",
+              "Scope 'drawn': the I/O List holds only signals the P&ID draws into a control system. "
+              "These signals are likely but not drawn; confirm each one and add it in io_signals of the index.", "",
+              "| Tag | Signals | Why not listed |", "|---|---|---|"]
+        L += [f"| {esc(t)} | {esc(x)} | {esc(w)} |" for t, x, w in probable]
     pct = ", ".join(f"{k} {v} %" for k, v in cfg["spare_percent"].items())
     L += ["", f"Spare = used signals x spare percentage ({pct}), rounded up per row. Spare cabinet space "
           "is not included."]
@@ -926,6 +994,7 @@ def convert(pids, index_path=None, cfg=None, sheets=(), hardware=None, assignmen
     wired = [s for s in io if s["signal_type"] != "SL"]
     summary = build_summary(io, cfg)
     res = {"index": index, "io": io, "summary": summary, "notes": S.notes, "cfg": cfg, "log": log,
+           "probable": getattr(S, "probable", []),
            "findings": run_checks(index, io, summary, bad, cfg, clashes), "assignment": None, "cause_effect": None, "loops": None, "checks": dict(CHECKS)}
     more = []
     if hardware:
@@ -966,7 +1035,7 @@ def save(res, out):
     write_csv(p("io_list.csv"), IO_COLS, res["io"])
     write_csv(p("io_summary.csv"), SUMMARY_COLS, res["summary"])
     with open(p("check_report.md"), "w", encoding="utf-8") as fh:
-        fh.write(report(**{k: res[k] for k in ("index", "io", "summary", "findings", "notes", "cfg", "log",
+        fh.write(report(**{k: res[k] for k in ("index", "io", "summary", "findings", "notes", "cfg", "log", "probable",
                                                "assignment", "checks", "cause_effect")}))
     if res["assignment"]:
         import io_assignment
@@ -1001,6 +1070,9 @@ def main(argv=None):
                     help="cause and effect matrix; give the edited last issue (.xlsx or .csv) to carry it forward")
     ap.add_argument("--loops", nargs="?", const=True, default=False, metavar="LAST",
                     help="loop diagrams (PDF, SVG); give the edited loop data (.xlsx or .csv) to draw and keep it")
+    ap.add_argument("--scope", choices=("typical", "drawn"),
+                    help="typical (default): drawn signals plus the motor and valve typicals; "
+                         "drawn: only the signals the P&ID draws into a control system, the rest listed as probable")
     ap.add_argument("--out", default="out", help="output folder (default: out)")
     ap.add_argument("--strict", action="store_true", help="exit code 1 when a check gives an error")
     a = ap.parse_args(argv)
@@ -1010,7 +1082,10 @@ def main(argv=None):
     if a.assign or a.hardware or a.assignment:
         import io_assignment
         hw = io_assignment.load_hardware(a.hardware)
-    res = convert(a.pid, a.index, load_config(a.config), a.datasheets, hw, a.assignment, a.cause_effect, a.loops)
+    cfg = load_config(a.config)
+    if a.scope:
+        cfg["io_scope"] = a.scope
+    res = convert(a.pid, a.index, cfg, a.datasheets, hw, a.assignment, a.cause_effect, a.loops)
     save(res, a.out)
     n = Counter(f["severity"] for f in res["findings"])
     print(f"{len(res['index'])} index rows, {len(res['io'])} I/O signals, "

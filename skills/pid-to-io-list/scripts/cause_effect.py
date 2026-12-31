@@ -48,7 +48,7 @@ def limit_of(func):
 def draft(S, index, io):
     """Relations as drawn on the P&ID."""
     from pid_to_io import SOFTWARE, connect, role
-    D, _, out, inn = connect(S)
+    D, _, out, inn, _ = connect(S)
     R = {r["tag"]: r for r in index}
     soft = lambda i: D[i]["loc"] in SOFTWARE
     sys_of = lambda i: "SIS" if D[i]["loc"] == "SIS" else "BPCS"

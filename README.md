@@ -125,6 +125,8 @@ none                    no I/O
 
 An LSLL drawn as a DCS or SIS bubble is a software limit on a transmitter, so it gets no DI.
 
+A data link drawn between two PLC panels gets one SL row at each end. A diamond without a number joins every line that meets it. With `--scope drawn` the I/O List holds only the signals the P&ID draws into a control system: a machine gets one command for its drawn line, and the rest of its typical, and any device with no drawn signal to a system, is listed in the check report as probable I/O to confirm. The default (`typical`) keeps the motor and valve typicals.
+
 Three checks look at the wiring behind the signals: a trip switch whose contact closes at the trip hides a broken wire (C30), a bus segment without a number or with too many devices (C31), and an emergency stop that runs through the control system (C32). NO and NC mean the contact at rest, not its state in normal operation.
 
 ## What it does not do

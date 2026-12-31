@@ -80,6 +80,7 @@ The Excel files are laid out as engineering documents. Client, project, unit, do
 - Signals the P&ID does not draw are added there only when the user asks: `REM:DI` (remote selected), `FWD:DO; REV:DO` (reversing motor), `POS:AI` (valve position), `RTD`, `TC`, `PULSE`, or `SL` with a `segment` for a bus device.
 - `contact` is NO or NC **at rest**. Fill it from the data sheet or the MCC diagram, never from what is usual.
 - The whole project (signal types, spare percentage): a small JSON given with `--config`, with only the settings that differ from `scripts/config/default.json`.
+- `--scope drawn` (or `"io_scope": "drawn"` in the config) when the user wants only what the P&ID proves: the I/O List keeps the signals drawn into a control system, one command per drawn line to a machine, and the check report lists the rest as probable I/O. The default `typical` adds the motor and valve typicals.
 
 ## Rules
 
